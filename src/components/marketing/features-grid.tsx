@@ -1,6 +1,6 @@
 import { AtSign, CalendarClock, Gauge, KeyRound, ListOrdered, MessageCircle, MessagesSquare, Plug, Reply, Send, ShieldCheck, UserPlus, Smartphone, Target } from "lucide-react";
 
-const capabilities = [
+const capabilities: { icon: typeof Send; title: string; body: string; soon?: boolean }[] = [
     {
         icon: Send,
         title: "Auto DMs",
@@ -19,16 +19,19 @@ const capabilities = [
     {
         icon: Target,
         title: "Lead generation",
+        soon: true,
         body: "Turn comments into conversations and followers into leads, with an optional follow check first.",
     },
     {
         icon: CalendarClock,
-        title: "Automatic posting",
-        body: "Put your Instagram posting on autopilot instead of publishing every post by hand.",
+        title: "Scheduled posting",
+        soon: true,
+        body: "Schedule your Instagram posts ahead of time instead of publishing every post by hand.",
     },
     {
         icon: Plug,
         title: "MCP connector",
+        soon: true,
         body: "Connect ezzzDM to Claude and other AI assistants and post to Instagram straight from a chat.",
     },
 ];
@@ -78,7 +81,14 @@ export function FeaturesGrid() {
                                     <Icon className="h-5 w-5" aria-hidden />
                                 </span>
                                 <div>
-                                    <h3 className="text-base font-semibold">{item.title}</h3>
+                                    <h3 className="flex flex-wrap items-center gap-2 text-base font-semibold">
+                                        {item.title}
+                                        {item.soon && (
+                                            <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent-ink">
+                                                Coming soon
+                                            </span>
+                                        )}
+                                    </h3>
                                     <p className="mt-1 text-[15px] leading-6 text-muted-foreground">{item.body}</p>
                                 </div>
                             </li>
