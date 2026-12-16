@@ -3,28 +3,45 @@
 import { Loader2 } from "lucide-react";
 import {
     useCallback,
+    useEffect,
     useRef,
     useState,
 } from "react";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 
 import { Button } from "@/components/ui/button";
 import { InstagramIcon } from "@/components/icons/instagram-icon";
-import { INSTAGRAM_AUTH_URL } from "@/constants";
+import {
+    INSTAGRAM_AUTH_URL,
+    INSTAGRAM_OAUTH_CHANNEL,
+    INSTAGRAM_OAUTH_SUCCESS,
+} from "@/constants";
 import { useAppDispatch } from "@/store/hooks";
 import { setUser } from "@/store/slices/userSlice";
-import { useUserData } from "@/hooks/user.hooks";
+
+// How long we keep listening for the popup's success message.
+const OAUTH_LISTEN_TIMEOUT_MS = 10 * 60 * 1000;
 
 export function InstagramAuthButton({ buttonText = 'Connect Instagram' }: { buttonText?: string }) {
     const router = useRouter();
 
     const dispatch = useAppDispatch();
 
+    const queryClient = useQueryClient();
+
     const popupRef = useRef<Window | null>(null);
+
+    const cleanupRef = useRef<(() => void) | null>(null);
 
     const [loading, setLoading] = useState(false);
 
-    const { refetch: refetchUserData } = useUserData()
+    // Drop any listeners still attached when the button unmounts.
+    useEffect(() => () => cleanupRef.current?.(), []);
+
+    const refreshUser = useCallback(() => {
+        return queryClient.invalidateQueries({ queryKey: ["user"] });
+    }, [queryClient]);
 
     const handleConnectInstagram = useCallback(() => {
         if (
@@ -34,6 +51,9 @@ export function InstagramAuthButton({ buttonText = 'Connect Instagram' }: { butt
             popupRef.current.focus();
             return;
         }
+
+        // A previous attempt may still be listening.
+        cleanupRef.current?.();
 
         setLoading(true);
 
@@ -52,53 +72,95 @@ export function InstagramAuthButton({ buttonText = 'Connect Instagram' }: { butt
 
         popup.location.href = INSTAGRAM_AUTH_URL;
 
-        function handleMessage(
-            event: MessageEvent
-        ) {
-            if (
-                event.data &&
-                typeof event.data === "object" &&
-                event.data.type === "INSTAGRAM_OAUTH_SUCCESS" &&
-                event.data.payload
-            ) {
-                window.removeEventListener(
-                    "message",
-                    handleMessage
-                );
-                clearInterval(windowClosedInterval);
+        // Instagram sends a Cross-Origin-Opener-Policy header, so once the popup
+        // visits instagram.com it loses window.opener and popup.closed reads true
+        // here even while it is still open. The success message therefore comes
+        // over a BroadcastChannel (postMessage is kept for browsers without COOP),
+        // and the user query is refetched whenever focus returns to this tab.
+        const channel =
+            typeof BroadcastChannel !== "undefined"
+                ? new BroadcastChannel(INSTAGRAM_OAUTH_CHANNEL)
+                : null;
 
-                dispatch(
-                    setUser(event.data.payload)
-                );
-                refetchUserData()
-                if (
-                    popup &&
-                    !popup.closed
-                ) {
-                    popup.close();
-                }
-
-                popupRef.current = null;
-                setLoading(false);
-
-                router.replace("/dashboard");
+        function cleanup() {
+            window.removeEventListener("message", handleWindowMessage);
+            window.removeEventListener("focus", handleFocus);
+            channel?.close();
+            clearInterval(windowClosedInterval);
+            clearTimeout(listenTimeout);
+            if (cleanupRef.current === cleanup) {
+                cleanupRef.current = null;
             }
         }
 
-        window.addEventListener(
-            "message",
-            handleMessage
-        );
+        function handleSuccess(data: unknown) {
+            if (
+                !data ||
+                typeof data !== "object" ||
+                (data as { type?: unknown }).type !== INSTAGRAM_OAUTH_SUCCESS
+            ) {
+                return;
+            }
 
-        // Poll for popup window close
+            cleanup();
+
+            const payload = (data as { payload?: unknown }).payload;
+            if (payload && typeof payload === "object") {
+                dispatch(setUser(payload));
+            }
+
+            // The payload's instaAccounts list was read before the new account
+            // was saved, so always refetch the user to pick it up.
+            refreshUser();
+
+            if (popupRef.current && !popupRef.current.closed) {
+                popupRef.current.close();
+            }
+
+            popupRef.current = null;
+            setLoading(false);
+
+            router.replace("/dashboard");
+        }
+
+        function handleWindowMessage(event: MessageEvent) {
+            if (event.origin !== window.location.origin) {
+                return;
+            }
+            handleSuccess(event.data);
+        }
+
+        function handleChannelMessage(event: MessageEvent) {
+            handleSuccess(event.data);
+        }
+
+        // Fallback for when no message can reach this tab (for example local
+        // dev, where Instagram redirects the popup to the production site).
+        function handleFocus() {
+            refreshUser();
+        }
+
+        window.addEventListener("message", handleWindowMessage);
+        window.addEventListener("focus", handleFocus);
+        if (channel) {
+            channel.onmessage = handleChannelMessage;
+        }
+
+        // Stop the spinner once the popup reports closed. Keep listening for
+        // the success message, since with COOP "closed" can be reported early.
         const windowClosedInterval = setInterval(() => {
             if (!popupRef.current || popupRef.current.closed) {
                 clearInterval(windowClosedInterval);
                 popupRef.current = null;
                 setLoading(false);
+                refreshUser();
             }
         }, 500);
-    }, [router, dispatch]);
+
+        const listenTimeout = setTimeout(cleanup, OAUTH_LISTEN_TIMEOUT_MS);
+
+        cleanupRef.current = cleanup;
+    }, [router, dispatch, refreshUser]);
 
     return (
         <Button

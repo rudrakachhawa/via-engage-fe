@@ -9,6 +9,10 @@ import {
 } from "lucide-react";
 
 import { createInstaAccessTokenApi } from "@/api/oauth";
+import {
+  INSTAGRAM_OAUTH_CHANNEL,
+  INSTAGRAM_OAUTH_SUCCESS,
+} from "@/constants";
 import { BackgroundGlow } from "@/components/marketing/background-glow";
 import { InstagramIcon } from "@/components/icons/instagram-icon";
 
@@ -26,15 +30,21 @@ export default function OauthConnectingPage() {
     mutationFn: createInstaAccessTokenApi,
 
     onSuccess: (response) => {
+      const message = {
+        type: INSTAGRAM_OAUTH_SUCCESS,
+        payload: response,
+      };
+
+      // Instagram's COOP header usually nulls window.opener, so tell the
+      // opener tab over a same-origin BroadcastChannel as well.
+      if (typeof BroadcastChannel !== "undefined") {
+        const channel = new BroadcastChannel(INSTAGRAM_OAUTH_CHANNEL);
+        channel.postMessage(message);
+        channel.close();
+      }
+
       if (window.opener) {
-        window.opener.postMessage(
-          {
-            type:
-              "INSTAGRAM_OAUTH_SUCCESS",
-            payload: response,
-          },
-          "*"
-        );
+        window.opener.postMessage(message, window.location.origin);
       }
 
       setTimeout(() => {
