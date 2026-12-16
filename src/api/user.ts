@@ -21,3 +21,29 @@ export async function removeIgAccountApi(
     const response = await api.delete(`/user/insta-account/${igUserId}`);
     return response.data;
 }
+
+/** One automation's results. */
+export interface AutomationMetrics {
+    id: string;
+    name: string;
+    isActive: boolean;
+    triggerType: "COMMENT" | "DM" | "STORY_REPLY" | null;
+    /** Times it answered a comment, DM or story reply. */
+    runs: number;
+    /** Followers gained through its "Ask them to follow first" step. */
+    followersGained: number;
+}
+
+/** Results for one connected Instagram account. */
+export interface AccountMetrics {
+    igUserId: string;
+    runs: number;
+    followersGained: number;
+    followersGainedLast30Days: number;
+    automations: AutomationMetrics[];
+}
+
+export async function getAccountMetricsApi(): Promise<AccountMetrics[]> {
+    const response = await api.get("/user/metrics");
+    return response.data?.accounts ?? [];
+}

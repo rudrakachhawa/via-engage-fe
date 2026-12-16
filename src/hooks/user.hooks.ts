@@ -1,5 +1,5 @@
 "use client"
-import { userLoginApi } from '@/api/user';
+import { getAccountMetricsApi, userLoginApi } from '@/api/user';
 import { useQuery } from '@tanstack/react-query';
 
 /**
@@ -14,5 +14,14 @@ export function useUserData() {
         queryFn: () => userLoginApi(),
         staleTime: 60 * 1000,
         refetchOnWindowFocus: true,
+    });
+}
+/** Runs and followers gained per connected Instagram account and automation. */
+export function useAccountMetrics(enabled = true) {
+    return useQuery({
+        queryKey: ["accountMetrics"],
+        queryFn: getAccountMetricsApi,
+        enabled,
+        staleTime: 60 * 1000,
     });
 }

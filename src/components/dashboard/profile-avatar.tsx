@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { useAppDispatch, useUserState } from "@/store/hooks";
 import { clearUser } from "@/store/slices/userSlice";
 import { clearAllStorage } from "@/utils/localStorageUtility";
+import { signOut } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 
 /** Signed-in user, with sign out. Lives at the bottom of the rail. */
 export function ProfileAvatar({ compact = false }: { compact?: boolean } = {}) {
@@ -40,6 +42,8 @@ export function ProfileAvatar({ compact = false }: { compact?: boolean } = {}) {
     const handleLogout = () => {
         clearAllStorage()
         dispatch(clearUser())
+        // End the Firebase session too, so its token can't be used afterwards.
+        signOut(auth).catch(() => { /* already signed out */ })
     };
 
     const displayName = name || email || "Your account";

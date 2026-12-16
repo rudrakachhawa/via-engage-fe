@@ -1,4 +1,5 @@
 import {
+    BarChart3,
     LayoutDashboard,
     LifeBuoy,
     Workflow,
@@ -17,6 +18,12 @@ export const navItems = [
         href: "/automations",
         icon: Workflow,
         key: "automations",
+    },
+    {
+        label: "Metrics",
+        href: "/metrics",
+        icon: BarChart3,
+        key: "metrics",
     },
     {
         label: "Instagram accounts",
