@@ -78,12 +78,16 @@ export function AutomationEditorNavbar() {
         saveAutomation();
     };
 
-    const serverMissing = (toggleError as { response?: { data?: { missingFields?: string[] } } } | null)
-        ?.response?.data?.missingFields;
+    const serverError = (toggleError as {
+        response?: { data?: { missingFields?: string[]; code?: string; error?: string } };
+    } | null)?.response?.data;
+    const serverMissing = serverError?.missingFields;
     const toggleMessage = toggleError
         ? serverMissing?.length
             ? `Instagram setup is incomplete, so it can't go live yet. Missing: ${serverMissing.join(", ")}.`
-            : "We couldn't change the status. Please try again."
+            : serverError?.code === "INSTA_TOKEN_EXPIRED" || serverError?.code === "INSTA_NOT_CONNECTED"
+                ? serverError.error ?? "Please reconnect your Instagram account."
+                : "We couldn't change the status. Please try again."
         : null;
 
     const visibleIssues = showIssues ? issues : [];

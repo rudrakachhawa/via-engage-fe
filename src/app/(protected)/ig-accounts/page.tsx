@@ -8,13 +8,14 @@ import { Trash2 } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { useState } from "react";
 import { removeIgAccountApi } from "@/api/user";
-import { useMutation } from "@tanstack/react-query";
-import { useAutomations } from "@/hooks/automation.hooks";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import type { InstaAccount } from "@/types/api";
+import { fallbackImage } from "@/lib/image-fallback";
 
 export default function IgAccountsPage() {
     const { data: user, refetch: refetchUserData } = useUserData();
-    const { refetch: refetchAllAutomations } = useAutomations()
-    const [selectedAccount, setSelectedAccount] = useState<any | null>(null);
+    const queryClient = useQueryClient();
+    const [selectedAccount, setSelectedAccount] = useState<InstaAccount | null>(null);
     const accounts = user?.instaAccounts || [];
 
     const {
@@ -27,11 +28,10 @@ export default function IgAccountsPage() {
         onSuccess: async () => {
             setSelectedAccount(null);
             refetchUserData();
-            refetchAllAutomations();
+            // Its automations were deleted with it.
+            queryClient.invalidateQueries({ queryKey: ["automations"] });
         },
         onError: (error) => {
-            // Optionally handle error
-            // eslint-disable-next-line no-console
             console.error("Failed to remove account:", error);
         },
     });
@@ -69,7 +69,7 @@ export default function IgAccountsPage() {
                 </div>
             ) : (
                 <ul className="overflow-hidden rounded-[16px] border border-border bg-card shadow-[var(--shadow-sm)]">
-                    {accounts.map((account: { userName?: string; name?: string; avatar?: string; igUserId?: string }) => (
+                    {accounts.map((account) => (
                         <li
                             key={account.igUserId ?? account.userName}
                             className="flex items-center justify-between gap-4 border-b border-border px-5 py-4 last:border-b-0"
@@ -78,6 +78,7 @@ export default function IgAccountsPage() {
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img
                                     src={account.avatar || "/brand/owl.png"}
+                                    onError={fallbackImage()}
                                     alt=""
                                     className="h-11 w-11 shrink-0 rounded-full border border-border object-cover"
                                 />

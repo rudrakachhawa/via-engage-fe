@@ -1,15 +1,17 @@
 
 import { Check } from "lucide-react";
 
+import type { MediaItem, MediaSelection } from "@/types/api";
+
 interface MediaCardProps {
-    media: any;
+    media: MediaItem;
 
     type: "FEED" | "STORY";
 
     selected?: boolean;
 
     onSelect?: (
-        media: any
+        selection: MediaSelection
     ) => void;
 }
 
@@ -28,7 +30,7 @@ export function MediaCard({
                     targetContentId: media.id,
                     targetContentType: media.type,
                     targetContentUrl: media.permalink,
-                    targetThumbnailUrl: media.thumbnailUrl || media.mediaUrl,
+                    targetThumbnailUrl: media.thumbnailUrl || media.mediaUrl || null,
                 })
             }
             className={`
@@ -46,7 +48,8 @@ export function MediaCard({
                 <img
                     src={
                         media.thumbnailUrl ||
-                        media.mediaUrl
+                        media.mediaUrl ||
+                        undefined
                     }
                     alt=""
                     loading="lazy"

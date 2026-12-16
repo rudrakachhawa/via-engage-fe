@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { useStepIssues } from "@/context/editor-validation-context";
 
 import { EditorCard } from "./editor-card";
+import { fallbackImage } from "@/lib/image-fallback";
 
 type InstaAccount = {
     igUserId: string;
@@ -74,7 +75,7 @@ export function SelectAccountCard() {
                                     <span className="h-10 w-10 shrink-0 overflow-hidden rounded-full border border-border bg-paper-sunken">
                                         {account.avatar ? (
                                             // eslint-disable-next-line @next/next/no-img-element
-                                            <img src={account.avatar} alt="" className="h-full w-full object-cover" />
+                                            <img src={account.avatar} alt="" onError={fallbackImage()} className="h-full w-full object-cover" />
                                         ) : null}
                                     </span>
                                     <span className="min-w-0">

@@ -18,9 +18,10 @@ export function EditorValidationProvider({ children }: { children: React.ReactNo
     const { state } = useAutomationBuilder();
     const [showIssues, setShowIssues] = useState(false);
     const issues = useMemo(() => validateAutomation(state), [state]);
+    const value = useMemo(() => ({ issues, showIssues, setShowIssues }), [issues, showIssues]);
 
     return (
-        <EditorValidationContext.Provider value={{ issues, showIssues, setShowIssues }}>
+        <EditorValidationContext.Provider value={value}>
             {children}
         </EditorValidationContext.Provider>
     );

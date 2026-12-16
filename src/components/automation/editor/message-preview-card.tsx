@@ -5,6 +5,7 @@ import React from "react";
 
 import { useAutomationBuilder } from "@/hooks/use-automation-builder";
 
+
 /* Sample follower shown in the preview. */
 const SAMPLE_FOLLOWER = { name: "Alex", username: "alex" };
 
@@ -27,9 +28,11 @@ const Divider: React.FC<{ text: string }> = ({ text }) => (
 
 const Avatar: React.FC<{ src?: string | null; letter: string; size?: "sm" | "md" }> = ({ src, letter, size = "sm" }) => {
   const cls = size === "md" ? "h-9 w-9" : "h-7 w-7";
-  if (src) {
+  // An expired Instagram picture URL shows the letter badge instead of a broken image.
+  const [failedSrc, setFailedSrc] = React.useState<string | null>(null);
+  if (src && src !== failedSrc) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={src} alt="" className={`${cls} shrink-0 rounded-full object-cover`} />;
+    return <img src={src} alt="" onError={() => setFailedSrc(src)} className={`${cls} shrink-0 rounded-full object-cover`} />;
   }
   return (
     <span className={`${cls} flex shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-ink`}>

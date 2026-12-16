@@ -6,7 +6,7 @@ import api from "@/lib/interceptor";
  * @param code The OAuth code string
  * @returns Promise with user info response
  */
-export async function createInstaAccessTokenApi(code: string): Promise<any> {
+export async function createInstaAccessTokenApi(code: string): Promise<Record<string, unknown>> {
   const url = `/insta-oauth/token`;
   const response = await api.post(
     url,

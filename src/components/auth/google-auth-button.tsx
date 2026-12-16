@@ -47,8 +47,9 @@ export function GoogleAuthButton({
 
             setItemInStorage('accessToken', token)
 
+            // Signing in refreshes the connected Instagram profiles.
             const response =
-                await userLoginApi();
+                await userLoginApi({ refreshInstagram: true });
 
             dispatch(setUser(response));
             // Navigate to the dashboard after successful login
@@ -93,4 +94,4 @@ export function GoogleAuthButton({
         )}
         </>
     );
-}
+}

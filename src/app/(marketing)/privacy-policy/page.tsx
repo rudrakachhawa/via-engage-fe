@@ -1,5 +1,4 @@
 import {
-    Bolt,
     CheckCircle2,
     Info,
     Mail,
@@ -374,4 +373,4 @@ export default function PrivacyPolicyPage() {
             </main>
         </div>
     );
-}
+}

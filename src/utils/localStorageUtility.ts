@@ -3,7 +3,7 @@
  * @param storageKey The key for storage.
  * @returns The parsed value of type T or null if not found or on error.
  */
-export function getItemFromStorage<T = any>(storageKey: string): T | null {
+export function getItemFromStorage<T = unknown>(storageKey: string): T | null {
     try {
         const raw = localStorage.getItem(storageKey);
         if (raw === null) return null;
@@ -19,7 +19,7 @@ export function getItemFromStorage<T = any>(storageKey: string): T | null {
  * @param storageKey The key for storage.
  * @param data The value to store.
  */
-export function setItemInStorage<T = any>(storageKey: string, data: T): void {
+export function setItemInStorage<T = unknown>(storageKey: string, data: T): void {
     try {
         // Only these types are supported.
         const dataType = typeof data;

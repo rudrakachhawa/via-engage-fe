@@ -2,32 +2,28 @@
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { useMemo } from "react";
 
 import { AutomationStatusBadge } from "@/components/automation/automation-status-badge";
 import { KeywordChip } from "@/components/automation/keyword-chip";
 import { TriggerBadge } from "@/components/automation/trigger-badge";
 import { useAutomations } from "@/hooks/automation.hooks";
-
-type AutomationSummary = {
-    id?: string;
-    name?: string;
-    triggerType?: "COMMENT" | "DM" | "STORY_REPLY";
-    keywords?: string[];
-    isActive?: boolean;
-    updatedAt?: string;
-    createdAt?: string;
-};
+import type { Automation } from "@/types/api";
 
 export function RecentAutomations() {
     const { data, status } = useAutomations();
-    const automations: AutomationSummary[] = Array.isArray(data) ? data : [];
+    const automations: Automation[] = useMemo(() => (Array.isArray(data) ? data : []), [data]);
 
-    const recent = [...automations]
-        .sort((a, b) =>
-            (Date.parse(b.updatedAt || b.createdAt || "") || 0) -
-            (Date.parse(a.updatedAt || a.createdAt || "") || 0)
-        )
-        .slice(0, 5);
+    const recent = useMemo(
+        () =>
+            [...automations]
+                .sort((a, b) =>
+                    (Date.parse(b.updatedAt || b.createdAt || "") || 0) -
+                    (Date.parse(a.updatedAt || a.createdAt || "") || 0)
+                )
+                .slice(0, 5),
+        [automations]
+    );
 
     return (
         <section className="rounded-[16px] border border-border bg-card shadow-[var(--shadow-sm)]">

@@ -1,13 +1,13 @@
 "use client"
 import { useAutomationBuilder } from "@/hooks/use-automation-builder";
+import type { MediaItem, MediaSelection } from "@/types/api";
 import { MediaCard } from "./media-card";
 
 interface MediaGridProps {
     type: "FEED" | "STORY";
 
-    media: any[];
-    onSelect?: (data: any
-    ) => void;
+    media: MediaItem[];
+    onSelect?: (selection: MediaSelection) => void;
 }
 
 export function MediaGrid({
@@ -30,4 +30,4 @@ export function MediaGrid({
             ))}
         </div>
     );
-}
+}

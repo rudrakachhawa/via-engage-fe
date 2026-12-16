@@ -1,34 +1,23 @@
 import api from "@/lib/interceptor";
-
-export function getServerBaseUrl(): string {
-    return (process.env.NEXT_PUBLIC_SERVER_BASE_URL ?? "http://localhost:8000").replace(
-        /\/$/,
-        "",
-    );
-}
+import type { User } from "@/types/api";
 
 /**
  * Calls the /user/login endpoint of the backend.
- * Sends an empty body, and expects a Bearer token in the Authorization header.
+ * Expects a Bearer token in the Authorization header.
+ * With refreshInstagram, the backend re-fetches every connected Instagram
+ * profile (their picture URLs expire); without it, only ones not synced lately.
  * @returns Promise with backend response data
  */
-
-export async function userLoginApi(): Promise<any> {
-    const baseUrl = getServerBaseUrl();
-    const url = `${baseUrl}/user/login`;
-    const response = await api.post(
-        url,
-        {}
-    );
+export async function userLoginApi(
+    options: { refreshInstagram?: boolean } = {}
+): Promise<User> {
+    const response = await api.post("/user/login", options.refreshInstagram ? { refreshInstagram: true } : {});
     return response.data?.user;
 }
 
-export async function removeIgAccountApi(igUserId: string): Promise<any> {
-    const baseUrl = getServerBaseUrl();
-    const url = `${baseUrl}/user/insta-account/${igUserId}`;
-    const response = await api.delete(
-        url,
-        {}
-    );
+export async function removeIgAccountApi(
+    igUserId: string
+): Promise<{ success: boolean; updatedAutomations: number; message: string }> {
+    const response = await api.delete(`/user/insta-account/${igUserId}`);
     return response.data;
 }

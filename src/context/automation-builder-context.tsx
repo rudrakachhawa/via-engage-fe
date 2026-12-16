@@ -1,13 +1,16 @@
 "use client";
 
+import type { InstaAccount } from "@/types/api";
 import { deleteAutomationApi, toggleAutomationApi, updateAutomationApi } from "@/api/automations.api";
-import { useAutomationById, useAutomations } from "@/hooks/automation.hooks";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useParams, useRouter } from "next/navigation";
 import {
     createContext,
+    useCallback,
+    useLayoutEffect,
     useMemo,
     useReducer,
+    useRef,
 } from "react";
 
 
@@ -30,7 +33,7 @@ export interface AutomationBuilderState {
     isActive: boolean;
     createdAt: string | null;
     updatedAt: string | null;
-    instaAccount?: any | null;
+    instaAccount?: InstaAccount | null;
     conversationStarter: {
         message: string;
         buttonText: string;
@@ -200,72 +203,93 @@ export function AutomationBuilderProvider({
     );
 
     const params = useParams()
+    const automationId = params.id as string
     const router = useRouter()
-    const { refetch: refetchAllAutomations } = useAutomations()
-    const { refetch: refetchAutomationData } = useAutomationById((params.id as string))
+    const queryClient = useQueryClient()
+
+    // Latest state for mutation callbacks, without re-creating them on every keystroke.
+    // Layout effect: updated right after commit, before the next click is handled.
+    const stateRef = useRef(state)
+    useLayoutEffect(() => {
+        stateRef.current = state
+    }, [state])
+
+    // Invalidate rather than subscribe: the editor no longer fetches the whole
+    // automations list just to be able to refresh it. Active queries refetch at
+    // once; the list refetches the next time a page shows it.
+    const refreshAutomations = useCallback(() => {
+        queryClient.invalidateQueries({ queryKey: ["automation", automationId] })
+        queryClient.invalidateQueries({ queryKey: ["automations"] })
+    }, [queryClient, automationId])
 
     const toggleMutation = useMutation({
-        mutationFn: () => toggleAutomationApi((params.id as string)),
-        onSuccess: async () => {
-            refetchAutomationData();
-            refetchAllAutomations()
-        },
-        onError: async () => {
+        mutationFn: () => toggleAutomationApi(automationId),
+        onSuccess: refreshAutomations,
+        onError: () => {
+            // Undo the optimistic switch flip.
             dispatch({
                 type: "PATCH_STATE",
                 payload: {
-                    isActive: !state.isActive
+                    isActive: !stateRef.current.isActive
                 },
             })
         }
     });
 
     const saveMutation = useMutation({
-        mutationFn: () => updateAutomationApi((params.id as string), value.state),
-        onSuccess: async () => {
-            refetchAutomationData();
-            refetchAllAutomations()
-        }
+        mutationFn: () => updateAutomationApi(automationId, stateRef.current),
+        onSuccess: refreshAutomations
     });
 
     const deleteMutation = useMutation({
-        mutationFn: () => deleteAutomationApi((params.id as string)),
+        mutationFn: () => deleteAutomationApi(automationId),
         onSuccess: () => {
-            refetchAllAutomations()
+            queryClient.invalidateQueries({ queryKey: ["automations"] })
             router.push("/automations");
         }
     });
 
-    const togglePending = toggleMutation.status === "pending";
-    const savePending = saveMutation.status === "pending";
-    const deletePending = deleteMutation.status === "pending";
+    // dispatch is stable, so updateBuilder is too.
+    const updateBuilder = useCallback(
+        (payload: Partial<AutomationBuilderState>) =>
+            dispatch({ type: "PATCH_STATE", payload }),
+        []
+    );
 
-    const value = useMemo(
+    const { mutate: save, mutateAsync: saveAsync } = saveMutation;
+    const { mutate: toggle } = toggleMutation;
+    const { mutate: remove } = deleteMutation;
+
+    const value = useMemo<AutomationBuilderContextValue>(
         () => ({
             state,
-            updateBuilder: (
-                payload: Partial<AutomationBuilderState>
-            ) => dispatch({
-                type: "PATCH_STATE",
-                payload,
-            })
-        }),
-        [state]
-    );
-    console.log(value.state)
-    return (
-        <AutomationBuilderContext.Provider value={{
-            ...value,
-            saveAutomation: () => saveMutation.mutate(),
-            saveAutomationAsync: () => saveMutation.mutateAsync(),
+            updateBuilder,
+            saveAutomation: () => save(),
+            saveAutomationAsync: () => saveAsync(),
             toggleError: toggleMutation.error,
-            deleteAutomation: () => deleteMutation.mutate(),
-            toggleAutomation: () => toggleMutation.mutate(),
-            togglePending,
-            savePending,
-            deletePending,
-        }}>
+            deleteAutomation: () => remove(),
+            toggleAutomation: () => toggle(),
+            togglePending: toggleMutation.isPending,
+            savePending: saveMutation.isPending,
+            deletePending: deleteMutation.isPending,
+        }),
+        [
+            state,
+            updateBuilder,
+            save,
+            saveAsync,
+            toggle,
+            remove,
+            toggleMutation.error,
+            toggleMutation.isPending,
+            saveMutation.isPending,
+            deleteMutation.isPending,
+        ]
+    );
+
+    return (
+        <AutomationBuilderContext.Provider value={value}>
             {children}
         </AutomationBuilderContext.Provider>
     );
-}
+}

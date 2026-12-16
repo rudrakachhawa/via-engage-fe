@@ -36,7 +36,7 @@ export default function AutomationsPage() {
 
     // Filtering logic updated: status filter uses isActive (boolean)
     const filteredAutomations = useMemo(() => {
-        return automations.filter((automation: any) => {
+        return automations.filter((automation) => {
             // ig-account filter applies to automation.igUserId
             if (
                 filters["ig-account"] && filters["ig-account"] !== "All" &&

@@ -3,6 +3,7 @@
 import Link from "next/link";
 
 import { useUserData } from "@/hooks/user.hooks";
+import { fallbackImage } from "@/lib/image-fallback";
 
 type InstaAccount = {
     igUserId?: string;
@@ -39,6 +40,7 @@ export function ConnectedAccountsCard() {
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                                 src={account.avatar || "/brand/owl.png"}
+                                onError={fallbackImage()}
                                 alt=""
                                 className="h-9 w-9 rounded-full border border-border object-cover"
                             />

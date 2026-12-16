@@ -37,7 +37,8 @@ export function MediaPickerTrigger({
           <img
             src={
               media.thumbnailUrl ||
-              media.mediaUrl
+              media.mediaUrl ||
+              undefined
             }
             alt=""
             className="h-full w-full object-cover"

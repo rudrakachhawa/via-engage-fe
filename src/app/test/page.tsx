@@ -16,7 +16,7 @@ export default function TestJsonSender() {
         let parsed;
         try {
             parsed = JSON.parse(jsonInput);
-        } catch (e) {
+        } catch {
             setError("Invalid JSON");
             return;
         }

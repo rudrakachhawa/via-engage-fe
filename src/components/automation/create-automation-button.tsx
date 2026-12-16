@@ -1,12 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Plus } from "lucide-react";
 
 import { Button, type ButtonProps } from "@/components/ui/button";
 import { createAutomationApi } from "@/api/automations.api";
-import { useAutomations } from "@/hooks/automation.hooks";
 
 interface CreateAutomationButtonProps {
     className?: string;
@@ -24,7 +23,9 @@ export function CreateAutomationButton({
     ariaLabel,
 }: CreateAutomationButtonProps) {
     const router = useRouter();
-    const { refetch: refetchAllAutomations } = useAutomations()
+    // This button is in the sidebar of every page. Invalidating (instead of
+    // subscribing with useAutomations) keeps those pages from fetching the list.
+    const queryClient = useQueryClient();
     const {
         mutate: createAutomation,
         status: createStatus,
@@ -32,7 +33,7 @@ export function CreateAutomationButton({
         mutationFn: () => createAutomationApi({}),
         onSuccess: (createdAutomation) => {
             if (createdAutomation && createdAutomation.id) {
-                refetchAllAutomations()
+                queryClient.invalidateQueries({ queryKey: ["automations"] });
                 router.push(`/automations/${createdAutomation.id}`);
             }
         },

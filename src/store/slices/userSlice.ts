@@ -39,9 +39,7 @@ const userSlice = createSlice({
         setUser: (state, action: PayloadAction<Partial<UserState>>) => {
             return { ...state, ...action.payload };
         },
-        clearUser: (state) => {
-            return initialState
-        }
+        clearUser: () => initialState
     },
 });
 

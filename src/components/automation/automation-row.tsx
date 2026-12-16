@@ -3,28 +3,15 @@ import { format } from "date-fns";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+import type { Automation } from "@/types/api";
+
 import { AutomationStatusBadge } from "./automation-status-badge";
 import { KeywordChip } from "./keyword-chip";
 import { TriggerBadge } from "./trigger-badge";
+import { fallbackImage } from "@/lib/image-fallback";
 
-export interface AutomationRowData {
-    id?: string;
-    instaAccount?: {
-        userName?: string;
-        name?: string;
-        avatar?: string;
-    };
-    igUserId?: string;
-    name?: string;
-    description?: string;
-    triggerType?:
-    | "COMMENT"
-    | "DM"
-    | "STORY_REPLY";
-    keywords?: string[];
-    isActive?: boolean;
-    createdAt?: string;
-}
+/** One automation as the list endpoint returns it. */
+export type AutomationRowData = Automation;
 
 interface AutomationRowProps {
     automation: AutomationRowData;
@@ -117,9 +104,7 @@ export function AutomationRow({
                             src={instaAccount?.avatar || "/brand/owl.png"}
                             alt=""
                             className="h-7 w-7 rounded-full border border-border object-cover"
-                            onError={(e) => {
-                                (e.currentTarget as HTMLImageElement).src = "/brand/owl.png";
-                            }}
+                            onError={fallbackImage()}
                         />
                         <span className="text-sm font-medium">@{instaAccount?.userName}</span>
                     </span>
