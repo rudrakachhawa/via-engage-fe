@@ -8,10 +8,12 @@ import { Button } from "@/components/ui/button";
 
 import { useAuthCta } from "./use-auth-cta";
 
+// "/#..." so the section links also work from other pages, such as /pricing.
 const links = [
-    { href: "#features", label: "Features" },
-    { href: "#how-it-works", label: "How it works" },
-    { href: "#safety", label: "Safety" },
+    { href: "/#features", label: "Features" },
+    { href: "/#how-it-works", label: "How it works" },
+    { href: "/#safety", label: "Safety" },
+    { href: "/pricing", label: "Pricing" },
     { href: "/privacy-policy", label: "Privacy" },
 ];
 

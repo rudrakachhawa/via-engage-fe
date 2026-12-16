@@ -27,6 +27,9 @@ export function SiteFooter() {
                 <div className="mt-16 flex flex-col gap-6 border-t border-white/10 pt-8 text-sm md:flex-row md:items-center md:justify-between">
                     <Logo tone="light" size={24} />
                     <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2">
+                        <Link href="/pricing" className="hover:text-white">
+                            Pricing
+                        </Link>
                         <Link href="/privacy-policy" className="hover:text-white">
                             Privacy policy
                         </Link>
