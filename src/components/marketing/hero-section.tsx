@@ -89,24 +89,36 @@ export function HeroSection() {
     );
 }
 
+const BEAT_MS = 1150;
+/** Beats the finished conversation stays on screen before the demo replays. */
+const HOLD_BEATS = 4;
+
+function prefersReducedMotion() {
+    return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
 function useDemoBeat() {
-    // Server render and reduced motion: the finished conversation.
-    const [beat, setBeat] = useState<number>(LAST_BEAT);
+    // Starts at the first beat so nothing un-ticks on load; reduced motion
+    // jumps straight to the finished conversation.
+    // (The landing page renders in the browser only, behind the store's
+    // PersistGate, so reading matchMedia here can't mismatch a server render.)
+    const [beat, setBeat] = useState<number>(() => (prefersReducedMotion() ? LAST_BEAT : 0));
     const [cycle, setCycle] = useState(0);
 
     useEffect(() => {
-        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (reduce) return;
+        if (prefersReducedMotion()) return;
 
-        // Each loop holds the finished state for a few beats before replaying.
-        const HOLD = 3;
-        let current = -1;
-        const timer = window.setInterval(() => {
-            current = (current + 1) % (LAST_BEAT + 1 + HOLD);
-            if (current === 0) setCycle((c) => c + 1);
-            setBeat(Math.min(current, LAST_BEAT));
-        }, 1150);
-
+        // The beat comes from the time since the demo started, not a running
+        // counter, so it can't drift or stop short of the last beat.
+        const start = performance.now();
+        const loop = LAST_BEAT + 1 + HOLD_BEATS;
+        const tick = () => {
+            const elapsed = Math.floor((performance.now() - start) / BEAT_MS);
+            setCycle(Math.floor(elapsed / loop));
+            setBeat(Math.min(elapsed % loop, LAST_BEAT));
+        };
+        tick();
+        const timer = window.setInterval(tick, BEAT_MS / 4);
         return () => window.clearInterval(timer);
     }, []);
 
@@ -161,7 +173,7 @@ function DemoStage() {
                 aria-hidden
                 className="mt-8 grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,1fr)]"
             >
-                <div className="flex flex-col gap-4 lg:justify-self-start">
+                <div className="mx-auto flex w-full max-w-[320px] flex-col gap-4 lg:mx-0 lg:justify-self-start">
                     <MobileStepLabel index={0} lit={step >= 0} />
                     <Phone>
                         <ReelScreen beat={beat} cycle={cycle} />
@@ -171,7 +183,7 @@ function DemoStage() {
                     <MobileStepLabel index={1} lit={step >= 1} />
                     <EngineColumn beat={beat} />
                 </div>
-                <div className="flex flex-col gap-4 lg:justify-self-end">
+                <div className="mx-auto flex w-full max-w-[320px] flex-col gap-4 lg:mx-0 lg:justify-self-end">
                     <MobileStepLabel index={2} lit={step >= 2} />
                     <Phone>
                         <DmScreen beat={beat} cycle={cycle} />
