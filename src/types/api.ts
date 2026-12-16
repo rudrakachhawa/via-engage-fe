@@ -17,6 +17,7 @@ export interface User {
     name?: string | null;
     avatar?: string | null;
     firebaseUuid: string;
+    role?: "USER" | "ADMIN";
     createdAt: string;
     updatedAt: string;
     instaAccounts?: InstaAccount[];

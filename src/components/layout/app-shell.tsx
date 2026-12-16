@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 
 import { AppSidebar } from "./app-sidebar";
 import { AppTopbar } from "./app-topbar";
+import { UsageBanner } from "@/components/billing/usage-banner";
 
 interface AppShellProps {
     children: React.ReactNode;
@@ -28,6 +29,7 @@ export function AppShell({
 
             <div className={`flex min-h-screen flex-col ${isAutomationDetailPage ? "lg:pl-16" : "lg:pl-64"}`}>
                 <AppTopbar />
+                <UsageBanner />
 
                 <main className="flex-1">
                     {isAutomationDetailPage ? (

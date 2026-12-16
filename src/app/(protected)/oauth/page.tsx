@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { getPlanLimitMessage } from "@/lib/api-error";
 import { useMutation } from "@tanstack/react-query";
 import {
   AlertCircle,
@@ -25,7 +26,7 @@ export default function OauthConnectingPage() {
 
   const code = params?.get("code");
 
-  const { mutate, status } = useMutation({
+  const { mutate, status, error } = useMutation({
     mutationFn: createInstaAccessTokenApi,
 
     onSuccess: (response) => {
@@ -110,7 +111,10 @@ export default function OauthConnectingPage() {
         <p className="mt-3 text-[15px] leading-7 text-rail-text">
           {isLoading && "Finishing the link with Instagram. This takes a few seconds."}
           {isSuccess && "You're all set. This window closes by itself and your dashboard updates."}
-          {isError && "Something went wrong while connecting your Instagram account. This window will close; please try connecting again."}
+          {isError &&
+            (getPlanLimitMessage(error)
+              ? `${getPlanLimitMessage(error)} Upgrade on the Plan & billing page to connect more accounts. This window will close.`
+              : "Something went wrong while connecting your Instagram account. This window will close; please try connecting again.")}
         </p>
       </div>
     </main>

@@ -1,12 +1,21 @@
 import {
     BarChart3,
+    CreditCard,
+    ShieldCheck,
     LayoutDashboard,
     LifeBuoy,
     Workflow,
     AtSign,
 } from "lucide-react";
 
-export const navItems = [
+export const navItems: {
+    label: string;
+    href: string;
+    icon: typeof BarChart3;
+    key: string;
+    /** Shown only to users with the ADMIN role. */
+    adminOnly?: boolean;
+}[] = [
     {
         label: "Dashboard",
         href: "/dashboard",
@@ -30,6 +39,19 @@ export const navItems = [
         href: "/ig-accounts",
         icon: AtSign,
         key: "ig-accounts",
+    },
+    {
+        label: "Plan & billing",
+        href: "/billing",
+        icon: CreditCard,
+        key: "billing",
+    },
+    {
+        label: "Admin",
+        href: "/admin",
+        icon: ShieldCheck,
+        key: "admin",
+        adminOnly: true,
     },
     {
         label: "Contact us",

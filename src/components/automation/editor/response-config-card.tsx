@@ -11,6 +11,8 @@ import { useAutomationBuilder } from "@/hooks/use-automation-builder";
 import { useStepIssues } from "@/context/editor-validation-context";
 
 import { EditorCard } from "./editor-card";
+import { ProBadge } from "@/components/billing/pro-badge";
+import { useMyBilling } from "@/hooks/billing.hooks";
 
 type ResponseMessage = AutomationBuilderState["responseFlow"][number];
 type ResponseButton = NonNullable<ResponseMessage["attachment"]>["payload"]["buttons"][number];
@@ -66,6 +68,11 @@ export function ResponseConfigCard() {
     } = useAutomationBuilder();
 
     const issues = useStepIssues(3);
+
+    // The follow-gate is a Pro/Growth feature. If it was turned on before a
+    // downgrade, the switch stays so it can be turned off.
+    const { data: billing } = useMyBilling();
+    const followGateLocked = billing ? !billing.limits.convertToFollower : false;
 
     const flow = state.responseFlow || [];
 
@@ -133,8 +140,15 @@ export function ResponseConfigCard() {
                 {state.triggerType === "COMMENT" && (
                     <SubSection
                         title="Ask them to follow first"
-                        description="People who don't follow you get this message before your main DM."
+                        description={
+                            followGateLocked
+                                ? "Available on Pro and Growth. People who don't follow you get this message before your main DM."
+                                : "People who don't follow you get this message before your main DM."
+                        }
                         action={
+                            followGateLocked && !state.convertToFollower ? (
+                                <ProBadge />
+                            ) : (
                             <Switch
                                 checked={state.convertToFollower}
                                 onCheckedChange={() =>
@@ -145,6 +159,7 @@ export function ResponseConfigCard() {
                                 }
                                 aria-label="Ask them to follow first"
                             />
+                            )
                         }
                     >
                         {state.convertToFollower && (

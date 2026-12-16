@@ -6,6 +6,7 @@ import {
     Loader2,
     Trash2,
 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -14,6 +15,7 @@ import { AlertModal } from "@/components/ui/alert-modal";
 import { useEditorValidation } from "@/context/editor-validation-context";
 import { useAutomationBuilder } from "@/hooks/use-automation-builder";
 import { Switch } from "../ui/switch";
+import { getPlanLimitMessage } from "@/lib/api-error";
 
 export function AutomationEditorNavbar() {
     const router = useRouter();
@@ -35,6 +37,7 @@ export function AutomationEditorNavbar() {
     const [confirmDelete, setConfirmDelete] = useState(false);
     const [goingLive, setGoingLive] = useState(false);
     const [liveError, setLiveError] = useState<string | null>(null);
+    const [livePlanLimit, setLivePlanLimit] = useState(false);
 
     const isActive = state.isActive;
 
@@ -63,8 +66,12 @@ export function AutomationEditorNavbar() {
             await saveAutomationAsync();
             updateBuilder({ isActive: true });
             toggleAutomation();
-        } catch {
-            setLiveError("We couldn't save your changes, so the automation is still paused. Please try again.");
+        } catch (err) {
+            setLiveError(
+                getPlanLimitMessage(err) ??
+                    "We couldn't save your changes, so the automation is still paused. Please try again."
+            );
+            setLivePlanLimit(Boolean(getPlanLimitMessage(err)));
         } finally {
             setGoingLive(false);
         }
@@ -82,8 +89,12 @@ export function AutomationEditorNavbar() {
         response?: { data?: { missingFields?: string[]; code?: string; error?: string } };
     } | null)?.response?.data;
     const serverMissing = serverError?.missingFields;
+    const togglePlanLimit = getPlanLimitMessage(toggleError);
+    const showUpgrade = liveError ? livePlanLimit : Boolean(togglePlanLimit);
     const toggleMessage = toggleError
-        ? serverMissing?.length
+        ? togglePlanLimit
+            ? togglePlanLimit
+            : serverMissing?.length
             ? `Instagram setup is incomplete, so it can't go live yet. Missing: ${serverMissing.join(", ")}.`
             : serverError?.code === "INSTA_TOKEN_EXPIRED" || serverError?.code === "INSTA_NOT_CONNECTED"
                 ? serverError.error ?? "Please reconnect your Instagram account."
@@ -209,6 +220,14 @@ export function AutomationEditorNavbar() {
                         {(liveError || toggleMessage) && (
                             <p role="alert" className="mt-2 rounded-[10px] bg-danger-soft px-4 py-2.5 text-sm font-medium text-danger first:mt-0">
                                 {liveError || toggleMessage}
+                                {showUpgrade && (
+                                    <>
+                                        {" "}
+                                        <Link href="/billing" className="font-semibold underline underline-offset-2">
+                                            See plans
+                                        </Link>
+                                    </>
+                                )}
                             </p>
                         )}
                     </div>

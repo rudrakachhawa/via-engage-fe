@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 
 import { Logo } from "@/components/brand/logo";
 import { ProfileAvatar } from "@/components/dashboard/profile-avatar";
+import { useUserData } from "@/hooks/user.hooks";
 import { cn } from "@/lib/utils";
 
 import { CreateAutomationButton } from "../automation/create-automation-button";
@@ -20,6 +21,8 @@ interface AppSidebarProps {
 /** The navy rail: navigation, the one creation action, and the signed-in user. */
 export function AppSidebar({ className, onNavigate, collapsed = false }: AppSidebarProps) {
     const pathname = usePathname();
+    const { data: user } = useUserData();
+    const isAdmin = user?.role === "ADMIN";
 
     return (
         <aside
@@ -34,7 +37,7 @@ export function AppSidebar({ className, onNavigate, collapsed = false }: AppSide
             </div>
 
             <nav aria-label="Main" className={cn("mt-8 flex flex-col gap-0.5", collapsed && "items-center")}>
-                {navItems.map((item) => {
+                {navItems.filter((item) => !item.adminOnly || isAdmin).map((item) => {
                     const Icon = item.icon;
                     const isActive = isNavItemActive(pathname, item.href);
 
