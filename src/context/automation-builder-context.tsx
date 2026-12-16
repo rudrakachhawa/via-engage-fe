@@ -168,6 +168,10 @@ interface AutomationBuilderContextValue {
         payload: Partial<AutomationBuilderState>
     ) => void;
     saveAutomation: () => void;
+    /** Saves and resolves once the backend has the latest state. */
+    saveAutomationAsync: () => Promise<unknown>;
+    /** The last error from turning the automation on or off, if any. */
+    toggleError: unknown;
     deleteAutomation: () => void;
     toggleAutomation: () => void;
     togglePending: boolean
@@ -253,6 +257,8 @@ export function AutomationBuilderProvider({
         <AutomationBuilderContext.Provider value={{
             ...value,
             saveAutomation: () => saveMutation.mutate(),
+            saveAutomationAsync: () => saveMutation.mutateAsync(),
+            toggleError: toggleMutation.error,
             deleteAutomation: () => deleteMutation.mutate(),
             toggleAutomation: () => toggleMutation.mutate(),
             togglePending,
@@ -262,4 +268,4 @@ export function AutomationBuilderProvider({
             {children}
         </AutomationBuilderContext.Provider>
     );
-}
+}

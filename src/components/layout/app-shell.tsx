@@ -20,39 +20,20 @@ export function AppShell({
         );
 
     return (
-        <div
-            className="
-        flex
-        min-h-screen
-        bg-background
-      "
-        >
-            <AppSidebar />
+        <div className="min-h-screen bg-background">
+            <AppSidebar
+                collapsed={isAutomationDetailPage}
+                className="fixed inset-y-0 left-0 z-30 hidden lg:flex"
+            />
 
-            <div
-                className="
-          flex min-h-screen flex-1
-          flex-col
-          pl-20
-        "
-            >
-                {!isAutomationDetailPage && (
-                    <AppTopbar />
-                )}
+            <div className={`flex min-h-screen flex-col ${isAutomationDetailPage ? "lg:pl-16" : "lg:pl-64"}`}>
+                <AppTopbar />
 
                 <main className="flex-1">
                     {isAutomationDetailPage ? (
                         children
                     ) : (
-                        <div
-                            className="
-                mx-auto
-                w-full
-                max-w-[1440px]
-                px-6 py-8
-                lg:px-8
-              "
-                        >
+                        <div className="mx-auto w-full max-w-[1180px] px-4 py-8 md:px-8 md:py-10">
                             {children}
                         </div>
                     )}

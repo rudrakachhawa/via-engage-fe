@@ -1,22 +1,63 @@
 "use client";
 
-import { useAutomationBuilder } from "@/hooks/use-automation-builder";
+import { Image as ImageIcon, LayoutTemplate, Link2, MessageSquareText, Plus, X } from "lucide-react";
 import type React from "react";
 
-type Button = {
-    type: string;
-    title: string;
-    url: string;
-    // Optionally add 'text' to avoid ts error in preview:
-    text?: string;
-};
+import { Input, Label, Textarea } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import type { AutomationBuilderState } from "@/context/automation-builder-context";
+import { useAutomationBuilder } from "@/hooks/use-automation-builder";
 
-type Payload = {
-    template_type: string;
-    text: string;
-    buttons: Button[];
-};
+import { useStepIssues } from "@/context/editor-validation-context";
 
+import { EditorCard } from "./editor-card";
+
+type ResponseMessage = AutomationBuilderState["responseFlow"][number];
+type ResponseButton = NonNullable<ResponseMessage["attachment"]>["payload"]["buttons"][number];
+
+const MAX_BUTTONS = 3;
+
+function emptyTextMessage(): ResponseMessage {
+    return {
+        type: "TEXT",
+        attachment: {
+            type: "template",
+            payload: {
+                template_type: "button",
+                text: "",
+                buttons: [],
+            },
+        },
+    };
+}
+
+/** Returns a copy of message with its payload changed, keeping the shape the API expects. */
+function withPayload(
+    message: ResponseMessage,
+    change: (payload: NonNullable<ResponseMessage["attachment"]>["payload"]) => Partial<NonNullable<ResponseMessage["attachment"]>["payload"]>
+): ResponseMessage {
+    const payload = message.attachment?.payload ?? {
+        template_type: "",
+        text: "",
+        buttons: [],
+    };
+    const buttons = (payload.buttons ?? [])
+        .filter((btn) => btn.type === "web_url" || btn.type === "postback")
+        .map((btn) => ({ ...btn }));
+
+    return {
+        ...message,
+        attachment: {
+            type: message.attachment?.type ?? "",
+            payload: {
+                ...payload,
+                template_type: payload.template_type ?? "",
+                buttons,
+                ...change({ ...payload, buttons }),
+            },
+        },
+    };
+}
 
 export function ResponseConfigCard() {
     const {
@@ -24,99 +65,36 @@ export function ResponseConfigCard() {
         updateBuilder,
     } = useAutomationBuilder();
 
+    const issues = useStepIssues(3);
+
+    const flow = state.responseFlow || [];
+
+    const updateMessage = (index: number, next: ResponseMessage) => {
+        const updated = [...flow];
+        updated[index] = next;
+        updateBuilder({ responseFlow: updated });
+    };
+
     return (
-        <section
-            className="
-        overflow-hidden
-        rounded-2xl
-        border border-border
-        bg-card
-        shadow-sm
-      "
+        <EditorCard
+            step={3}
+            issues={issues}
+            title="Then send this"
+            description="What people receive after they trigger the automation."
         >
-            {/* Header */}
-
-            <div
-                className="
-          border-b border-border
-          bg-surface/30
-          px-6 py-5
-        "
-            >
-                <h2
-                    className="
-            text-2xl font-semibold
-            tracking-tight
-          "
-                >
-                    Step 3: What happens next...
-                </h2>
-
-                <p
-                    className="
-            mt-1
-            text-sm
-            text-muted-foreground
-          "
-                >
-                    Configure what users
-                    receive after triggering
-                    your automation.
-                </p>
-            </div>
-
-            <div className="space-y-8 p-6">
-
+            <div className="flex flex-col gap-5">
                 {/* Conversation Starter */}
                 {state.triggerType === "COMMENT" && (
-                    <div
-                        className="
-                rounded-2xl
-                border border-border
-                bg-background
-                p-5
-              "
+                    <SubSection
+                        title="Welcome message"
+                        description="The first DM they get, with one button. Tapping it sends your main message."
                     >
-                        <h3
-                            className="
-                  text-lg
-                  font-semibold
-                "
-                        >
-                            Welcome Message
-                        </h3>
-
-                        <p
-                            className="
-                  mt-1
-                  text-sm
-                  text-muted-foreground
-                "
-                        >
-                            Display a welcome message and button before continuing.
-                        </p>
-
-                        <div className="mt-5 space-y-4">
-
-                            {/* Message */}
-
+                        <div className="flex flex-col gap-4">
                             <div>
-                                <label
-                                    className="
-                      mb-2 block
-                      text-sm
-                      font-medium
-                    "
-                                >
-                                    Starter Message
-                                </label>
-
-                                <textarea
-                                    value={
-                                        state
-                                            .conversationStarter
-                                            ?.message || ""
-                                    }
+                                <Label htmlFor="starter-message">Message</Label>
+                                <Textarea
+                                    id="starter-message"
+                                    value={state.conversationStarter?.message || ""}
                                     onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
                                         updateBuilder({
                                             conversationStarter: {
@@ -125,44 +103,17 @@ export function ResponseConfigCard() {
                                                 buttonText: state.conversationStarter?.buttonText ?? "",
                                             },
                                         })
-
                                     }
-                                    placeholder="
-                      Example:
-                      Choose an option below 👇
-                    "
-                                    className="
-                      min-h-[150px]
-                      w-full
-                      rounded-xl
-                      border border-border
-                      bg-card
-                      p-4
-                      outline-none
-                      focus:border-primary
-                    "
+                                    placeholder="Hey! Tap below and I'll send it over 👇"
+                                    className="min-h-[132px]"
                                 />
                             </div>
 
-                            {/* Button */}
-
                             <div>
-                                <label
-                                    className="
-                      mb-2 block
-                      text-sm
-                      font-medium
-                    "
-                                >
-                                    Button Text
-                                </label>
-
-                                <input
-                                    value={
-                                        state
-                                            .conversationStarter
-                                            ?.buttonText || ""
-                                    }
+                                <Label htmlFor="starter-button">Button text</Label>
+                                <Input
+                                    id="starter-button"
+                                    value={state.conversationStarter?.buttonText || ""}
                                     onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                                         updateBuilder({
                                             conversationStarter: {
@@ -170,777 +121,251 @@ export function ResponseConfigCard() {
                                                 buttonText: e.target.value,
                                             },
                                         })
-
                                     }
-                                    placeholder="
-                      Example:
-                      Learn More
-                    "
-                                    className="
-                      h-12
-                      w-full
-                      rounded-xl
-                      border border-border
-                      bg-card
-                      px-4
-                      outline-none
-                      focus:border-primary
-                    "
+                                    placeholder="Send it!"
                                 />
                             </div>
+                        </div>
+                    </SubSection>
+                )}
 
+                {/* Convert To Follower */}
+                {state.triggerType === "COMMENT" && (
+                    <SubSection
+                        title="Ask them to follow first"
+                        description="People who don't follow you get this message before your main DM."
+                        action={
+                            <Switch
+                                checked={state.convertToFollower}
+                                onCheckedChange={() =>
+                                    updateBuilder({
+                                        convertToFollower:
+                                            !state.convertToFollower,
+                                    })
+                                }
+                                aria-label="Ask them to follow first"
+                            />
+                        }
+                    >
+                        {state.convertToFollower && (
+                            <div>
+                                <Label htmlFor="follow-message">Follow message</Label>
+                                <Textarea
+                                    id="follow-message"
+                                    value={state.convertToFollowerMessage?.message || ""}
+                                    onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
+                                        updateBuilder({
+                                            convertToFollowerMessage: {
+                                                ...state.convertToFollowerMessage,
+                                                message: e.target.value,
+                                                buttons:
+                                                    state.convertToFollowerMessage?.buttons || []
+                                            },
+                                        })
+                                    }
+                                    className="min-h-[160px]"
+                                />
+
+                                {(state.convertToFollowerMessage?.buttons?.length ?? 0) > 0 && (
+                                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                                        <span className="text-xs text-muted-foreground">Buttons:</span>
+                                        {state.convertToFollowerMessage?.buttons?.map((button, index) => (
+                                            <span
+                                                key={index}
+                                                className="rounded-full border border-border bg-paper px-3 py-1 text-xs font-medium"
+                                            >
+                                                {button.text}
+                                            </span>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        )}
+                    </SubSection>
+                )}
+
+                {/* Response Flow */}
+                {flow.length === 0 && (
+                    <div className="rounded-[12px] border border-dashed border-border-strong p-4">
+                        <p className="text-sm font-semibold">Add your main message</p>
+                        <p className="mt-0.5 text-xs text-muted-foreground">Choose what kind of DM to send.</p>
+
+                        <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                            <MessageTypeButton
+                                icon={MessageSquareText}
+                                title="Text message"
+                                hint="Text with up to three link buttons"
+                                onClick={() => updateBuilder({ responseFlow: [emptyTextMessage()] })}
+                            />
+                            <MessageTypeButton icon={ImageIcon} title="Image message" hint="Coming soon" disabled />
+                            <MessageTypeButton icon={LayoutTemplate} title="Card message" hint="Coming soon" disabled />
                         </div>
                     </div>
                 )}
 
+                {flow.map((message, index) => {
+                    const payload = message.attachment?.payload;
+                    const buttons: ResponseButton[] = payload?.buttons || [];
 
-                {/* Convert To Follower */}
-
-                {state.triggerType ===
-                    "COMMENT" && (
-                        <div
-                            className="
-      rounded-2xl
-      border border-border
-      bg-background
-      p-5
-    "
+                    return (
+                        <SubSection
+                            key={index}
+                            title="Main message"
+                            description={`Text with optional link buttons. Use {first_name} or {username} to personalise it.`}
                         >
-                            {/* Header */}
-
-                            <div
-                                className="
-        flex items-center
-        justify-between
-        gap-4
-      "
-                            >
+                            <div className="flex flex-col gap-5">
                                 <div>
-                                    <h3
-                                        className="
-              text-lg
-              font-semibold
-            "
-                                    >
-                                        Follow Before Continue
-                                    </h3>
-
-                                    <p
-                                        className="
-              mt-1
-              text-sm
-              text-muted-foreground
-            "
-                                    >
-                                        Ask users to follow
-                                        before receiving
-                                        automation replies.
-                                    </p>
-                                </div>
-
-                                {/* Toggle */}
-
-                                <button
-                                    onClick={() =>
-                                        updateBuilder({
-                                            convertToFollower:
-                                                !state.convertToFollower,
-                                        })
-                                    }
-                                    className={`
-          relative
-          h-7
-          w-12
-          rounded-full
-          transition-all
-
-          ${state.convertToFollower
-                                            ? "bg-primary"
-                                            : "bg-border"
-                                        }
-        `}
-                                    type="button"
-                                >
-                                    <div
-                                        className={`
-            absolute top-1
-            h-5 w-5
-            rounded-full
-            bg-white
-            transition-all
-
-            ${state.convertToFollower
-                                                ? "left-6"
-                                                : "left-1"
-                                            }
-          `}
-                                    />
-                                </button>
-                            </div>
-
-                            {/* Editable Message */}
-
-                            {state.convertToFollower && (
-                                <div className="mt-6">
-
-                                    <label
-                                        className="
-              mb-2 block
-              text-sm
-              font-medium
-            "
-                                    >
-                                        Follow Message
-                                    </label>
-
-                                    <textarea
-                                        value={
-                                            state
-                                                .convertToFollowerMessage
-                                                ?.message ||
-                                            ""
-                                        }
+                                    <Label htmlFor={`response-text-${index}`}>Message</Label>
+                                    <Textarea
+                                        id={`response-text-${index}`}
+                                        value={payload?.text || ""}
                                         onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
-                                            updateBuilder({
-                                                convertToFollowerMessage: {
-                                                    ...state.convertToFollowerMessage,
-                                                    message: e.target.value,
-                                                    buttons:
-                                                        state.convertToFollowerMessage?.buttons || []
-                                                },
-                                            })
-
+                                            updateMessage(index, withPayload(message, () => ({ text: e.target.value })))
                                         }
-                                        className="
-              min-h-[220px]
-              w-full
-              rounded-xl
-              border border-border
-              bg-card
-              p-4
-              outline-none
-              focus:border-primary
-            "
+                                        placeholder="Hey {first_name}! Here's the link you asked for 👇"
+                                        className="min-h-[160px]"
                                     />
-
-                                    {/* Buttons Preview */}
-
-                                    <div
-                                        className="
-              mt-4
-              flex gap-3
-              flex-wrap
-            "
-                                    >
-                                        {state
-                                            .convertToFollowerMessage
-                                            ?.buttons?.map(
-                                                (
-                                                    button,
-                                                    index
-                                                ) => (
-                                                    <div
-                                                        key={
-                                                            index
-                                                        }
-                                                        className="
-                    rounded-full
-                    border border-border
-                    bg-surface
-                    px-4 py-2
-                    text-sm
-                  "
-                                                    >
-                                                        {
-                                                            button.text
-                                                        }
-                                                    </div>
-                                                )
-                                            )}
-                                    </div>
-
                                 </div>
-                            )}
-                        </div>
-                    )}
-                {/* Response Flow */}
 
-                <div>
-
-
-
-                    {/* Add Message */}
-
-                    {(!state.responseFlow ||
-                        state.responseFlow.length === 0) && (
-
-                            <div className="relative">
-
-                                <details
-                                    className="
-            overflow-hidden
-            rounded-2xl
-            border border-dashed
-            border-border
-            bg-background
-          "
-                                >
-
-                                    <summary
-                                        className="
-              cursor-pointer
-              list-none
-              px-6 py-5
-              font-medium
-            "
-                                    >
-
-                                        + Add Message
-
-                                    </summary>
-
-                                    <div className="border-t border-border p-4 space-y-3">
-
-                                        {/* TEXT */}
-
-                                        <button
-
-                                            onClick={() => {
-
-                                                updateBuilder({
-
-                                                    responseFlow: [
-
-                                                        {
-
-                                                            type: "TEXT",
-
-                                                            attachment: {
-
-                                                                type: "template",
-
-                                                                payload: {
-
-                                                                    template_type: "button",
-
-                                                                    text: "",
-
-                                                                    buttons: []
-
-                                                                }
-
-                                                            }
-
-                                                        }
-
-                                                    ]
-
-                                                });
-
-                                            }}
-
-                                            className="
-                flex
-                w-full
-                flex-col
-                rounded-xl
-                border border-border
-                bg-card
-                p-4
-                text-left
-                transition-colors
-                hover:bg-surface
-              "
-                                            type="button"
-                                        >
-
-                                            <span className="font-medium">
-
-                                                Text Message
-
+                                <div>
+                                    <div className="flex items-center justify-between gap-4">
+                                        <p className="text-sm font-medium">
+                                            Buttons{" "}
+                                            <span className="tabular font-normal text-muted-foreground">
+                                                {buttons.length} of {MAX_BUTTONS}
                                             </span>
-
-                                            <span
-                                                className="
-                  text-sm
-                  text-muted-foreground
-                "
-                                            >
-
-                                                Send text with optional buttons
-
-                                            </span>
-
-                                        </button>
-
-                                        {/* IMAGE */}
-
-                                        <button
-                                            disabled
-                                            className="
-                flex
-                w-full
-                flex-col
-                rounded-xl
-                border border-border
-                bg-card
-                p-4
-                text-left
-                opacity-50
-              "
-                                            type="button"
-                                        >
-
-                                            <span className="font-medium">
-
-                                                Image Message
-
-                                            </span>
-
-                                            <span
-                                                className="
-                  text-sm
-                  text-muted-foreground
-                "
-                                            >
-
-                                                Coming Soon
-
-                                            </span>
-
-                                        </button>
-
-                                        {/* CARD */}
-
-                                        <button
-                                            disabled
-                                            className="
-                flex
-                w-full
-                flex-col
-                rounded-xl
-                border border-border
-                bg-card
-                p-4
-                text-left
-                opacity-50
-              "
-                                            type="button"
-                                        >
-
-                                            <span className="font-medium">
-
-                                                Card Message
-
-                                            </span>
-
-                                            <span
-                                                className="
-                  text-sm
-                  text-muted-foreground
-                "
-                                            >
-
-                                                Coming Soon
-
-                                            </span>
-
-                                        </button>
-
+                                        </p>
                                     </div>
 
-                                </details>
-
-                            </div>
-
-                        )}
-
-                    {/* Message Block */}
-
-                    {
-
-                        state.responseFlow?.map(
-                            (
-                                message,
-                                index
-                            ) => {
-
-                                // Adapt payload.buttons to fit the Button[] type with non-optional url
-                                const rawPayload = message.attachment?.payload as
-                                    | {
-                                        template_type: string;
-                                        text: string;
-                                        buttons?: {
-                                            type: "web_url" | "postback";
-                                            url?: string;
-                                            payload?: string;
-                                            title: string;
-                                        }[];
-                                    }
-                                    | undefined;
-
-                                const payload: Payload | undefined = rawPayload
-                                    ? {
-                                        template_type: rawPayload.template_type,
-                                        text: rawPayload.text,
-                                        buttons: (rawPayload.buttons || []).map((b) => ({
-                                            type: b.type,
-                                            title: b.title,
-                                            url: b.url ?? "", // enforce url to be string
-                                        })),
-                                    }
-                                    : undefined;
-
-
-
-                                const buttons: Button[] =
-                                    payload
-                                        ?.buttons || [];
-
-                                return (
-
-                                    <div
-                                        key={index}
-                                        className="
-              rounded-2xl
-              border border-border
-              bg-background
-              p-6
-              space-y-6
-            "
-                                    >
-
-                                        <div>
-
-                                            <h3
-                                                className="
-                     text-lg
-              font-semibold
-                "
-                                            >
-
-                                                Text Message
-
-                                            </h3>
-
-                                            <p
-                                                className="
-                  text-sm
-                  text-muted-foreground
-                "
-                                            >
-
-                                                Send text with optional buttons
-
-                                            </p>
-
-                                        </div>
-
-                                        {/* Message */}
-
-                                        <textarea
-
-                                            value={
-                                                payload?.text ||
-                                                ""
-                                            }
-
-                                            onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => {
-
-                                                const flow = [
-                                                    ...(state.responseFlow || [])
-                                                ];
-
-                                                flow[index] = {
-                                                    ...message,
-                                                    attachment: {
-                                                        // Ensure type is always present and is a string
-                                                        type: message.attachment?.type ?? "",
-                                                        payload: {
-                                                            ...payload,
-                                                            text: e.target.value,
-                                                            // Ensure template_type is always a string
-                                                            template_type: payload?.template_type ?? "",
-                                                            // Ensure buttons is always an array
-                                                            buttons: (payload?.buttons ?? []).filter(
-                                                                (btn: any) =>
-                                                                    (btn.type === "web_url" || btn.type === "postback")
-                                                            ).map((btn: any) => ({
-                                                                type: btn.type as "web_url" | "postback",
-                                                                title: btn.title,
-                                                                url: btn.url,
-                                                                payload: btn.payload
-                                                            })) as {
-                                                                type: "web_url" | "postback";
-                                                                url?: string;
-                                                                payload?: string;
-                                                                title: string;
-                                                            }[]
-                                                        }
-                                                    }
-                                                };
-
-
-
-                                                updateBuilder({
-                                                    responseFlow: flow
-                                                });
-
-                                            }}
-
-                                            className="
-                min-h-[220px]
-                w-full
-                rounded-2xl
-                border border-border
-                bg-card
-                p-5
-              "
-                                        />
-
-                                        {/* Buttons */}
-
-                                        <div className="space-y-4">
-
-                                            <div
-                                                className="
-                  flex items-center
-                  justify-between
-                "
-                                            >
-
-                                                <p className="font-medium">
-
-                                                    Buttons
-
-                                                </p>
-
-                                                <button
-
-                                                    disabled={
-                                                        buttons.length >= 3
-                                                    }
-
-                                                    onClick={() => {
-
-                                                        const flow = [
-                                                            ...(state.responseFlow || [])
-                                                        ];
-
-                                                        // Defensive: make sure the array exists
-                                                        if (
-                                                            flow[index] &&
-                                                            flow[index].attachment &&
-                                                            flow[index].attachment.payload &&
-                                                            Array.isArray(flow[index].attachment.payload.buttons)
-                                                        ) {
-                                                            flow[index]
-                                                                .attachment
-                                                                .payload
-                                                                .buttons
-                                                                .push({
-
-                                                                    type: "web_url",
-
-                                                                    title: "",
-
-                                                                    url: ""
-
-                                                                });
-                                                        }
-
-                                                        updateBuilder({
-                                                            responseFlow: flow
-                                                        });
-
-                                                    }}
-
-                                                    className="
-                    text-sm
-                    text-primary
-                    disabled:opacity-40
-                  "
-                                                    type="button"
+                                    {buttons.length > 0 && (
+                                        <ul className="mt-2 flex flex-col gap-2">
+                                            {buttons.map((button, buttonIndex) => (
+                                                <li
+                                                    key={buttonIndex}
+                                                    className="grid grid-cols-[1fr_auto] gap-2 rounded-[12px] border border-border bg-paper p-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_auto]"
                                                 >
-
-                                                    + Add Button
-
-                                                </button>
-
-                                            </div>
-
-                                            {
-
-                                                buttons.map(
-                                                    (
-                                                        button,
-                                                        buttonIndex
-                                                    ) => (
-
-                                                        <div
-                                                            key={
-                                                                buttonIndex
+                                                    <Input
+                                                        value={button.title}
+                                                        aria-label={`Button ${buttonIndex + 1} label`}
+                                                        placeholder="Button label"
+                                                        onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                                                            updateMessage(index, withPayload(message, (p) => ({
+                                                                buttons: p.buttons.map((b, i) =>
+                                                                    i === buttonIndex ? { ...b, title: e.target.value } : b
+                                                                ),
+                                                            })))
+                                                        }
+                                                    />
+                                                    <div className="relative col-span-2 row-start-2 md:col-span-1 md:row-start-auto">
+                                                        <Link2 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+                                                        <Input
+                                                            value={button.url || ""}
+                                                            type="url"
+                                                            inputMode="url"
+                                                            aria-label={`Button ${buttonIndex + 1} link`}
+                                                            placeholder="https://"
+                                                            className="pl-9"
+                                                            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                                                                updateMessage(index, withPayload(message, (p) => ({
+                                                                    buttons: p.buttons.map((b, i) =>
+                                                                        i === buttonIndex ? { ...b, url: e.target.value } : b
+                                                                    ),
+                                                                })))
                                                             }
-                                                            className="
-                        grid
-                        gap-3
-                        md:grid-cols-[1fr_1fr_auto]
-                      "
-                                                        >
+                                                        />
+                                                    </div>
+                                                    <button
+                                                        type="button"
+                                                        aria-label={`Remove button ${buttonIndex + 1}`}
+                                                        onClick={() =>
+                                                            updateMessage(index, withPayload(message, (p) => ({
+                                                                buttons: p.buttons.filter((_, i) => i !== buttonIndex),
+                                                            })))
+                                                        }
+                                                        className="flex h-10 w-10 items-center justify-center rounded-[10px] text-muted-foreground transition-colors hover:bg-danger-soft hover:text-danger"
+                                                    >
+                                                        <X className="h-4 w-4" />
+                                                    </button>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    )}
 
-                                                            <input
-
-                                                                value={
-                                                                    button.title
-                                                                }
-
-                                                                placeholder="
-Button Title
-"
-
-                                                                onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-
-                                                                    const flow = [
-                                                                        ...(state.responseFlow || [])
-                                                                    ];
-
-                                                                    if (
-                                                                        flow[index] &&
-                                                                        flow[index].attachment &&
-                                                                        flow[index].attachment.payload &&
-                                                                        Array.isArray(flow[index].attachment.payload.buttons)
-                                                                    ) {
-                                                                        flow[index]
-                                                                            .attachment
-                                                                            .payload
-                                                                            .buttons[
-                                                                            buttonIndex
-                                                                        ]
-                                                                            .title =
-                                                                            e.target.value;
-                                                                    }
-
-                                                                    updateBuilder({
-                                                                        responseFlow: flow
-                                                                    });
-
-                                                                }}
-
-                                                                className="
-                          h-12
-                          rounded-xl
-                          border border-border
-                          px-4
-                        "
-                                                            />
-
-                                                            <input
-
-                                                                value={
-                                                                    button.url ||
-                                                                    ""
-                                                                }
-
-                                                                placeholder="
-https://...
-"
-
-                                                                onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-
-                                                                    const flow = [
-                                                                        ...(state.responseFlow || [])
-                                                                    ];
-
-                                                                    if (
-                                                                        flow[index] &&
-                                                                        flow[index].attachment &&
-                                                                        flow[index].attachment.payload &&
-                                                                        Array.isArray(flow[index].attachment.payload.buttons)
-                                                                    ) {
-                                                                        flow[index]
-                                                                            .attachment
-                                                                            .payload
-                                                                            .buttons[
-                                                                            buttonIndex
-                                                                        ]
-                                                                            .url =
-                                                                            e.target.value;
-                                                                    }
-
-                                                                    updateBuilder({
-                                                                        responseFlow: flow
-                                                                    });
-
-                                                                }}
-
-                                                                className="
-                          h-12
-                          rounded-xl
-                          border border-border
-                          px-4
-                        "
-                                                            />
-
-                                                            <button
-
-                                                                onClick={() => {
-
-                                                                    const flow = [
-                                                                        ...(state.responseFlow || [])
-                                                                    ];
-
-                                                                    if (
-                                                                        flow[index] &&
-                                                                        flow[index].attachment &&
-                                                                        flow[index].attachment.payload &&
-                                                                        Array.isArray(flow[index].attachment.payload.buttons)
-                                                                    ) {
-                                                                        flow[index]
-                                                                            .attachment
-                                                                            .payload
-                                                                            .buttons
-                                                                            .splice(
-                                                                                buttonIndex,
-                                                                                1
-                                                                            );
-                                                                    }
-
-                                                                    updateBuilder({
-                                                                        responseFlow: flow
-                                                                    });
-
-                                                                }}
-
-                                                                className="
-                          text-red-500
-                        "
-                                                                type="button"
-                                                            >
-
-                                                                Remove
-
-                                                            </button>
-
-                                                        </div>
-
-                                                    )
-                                                )
-
-                                            }
-
-                                        </div>
-
-                                    </div>
-
-                                )
-
-                            }
-                        )
-
-                    }
-
-                </div>
+                                    <button
+                                        type="button"
+                                        disabled={buttons.length >= MAX_BUTTONS}
+                                        onClick={() =>
+                                            updateMessage(index, withPayload(message, (p) => ({
+                                                buttons: [...p.buttons, { type: "web_url", title: "", url: "" }],
+                                            })))
+                                        }
+                                        className="mt-2 inline-flex h-9 items-center gap-1.5 rounded-[10px] px-2.5 text-sm font-semibold text-ink-soft transition-colors hover:bg-paper hover:text-ink disabled:pointer-events-none disabled:opacity-40"
+                                    >
+                                        <Plus className="h-4 w-4" aria-hidden />
+                                        Add a button
+                                    </button>
+                                </div>
+                            </div>
+                        </SubSection>
+                    );
+                })}
             </div>
-        </section>
+        </EditorCard>
+    );
+}
+
+function SubSection({
+    title,
+    description,
+    action,
+    children,
+}: {
+    title: string;
+    description?: string;
+    action?: React.ReactNode;
+    children?: React.ReactNode;
+}) {
+    return (
+        <div className="border-t border-border pt-5 first:border-t-0 first:pt-0">
+            <div className="flex items-start justify-between gap-4">
+                <div>
+                    <h3 className="text-[15px] font-semibold">{title}</h3>
+                    {description && (
+                        <p className="mt-0.5 max-w-[60ch] text-sm leading-6 text-muted-foreground">{description}</p>
+                    )}
+                </div>
+                {action}
+            </div>
+            {children && <div className="mt-4">{children}</div>}
+        </div>
+    );
+}
+
+function MessageTypeButton({
+    icon: Icon,
+    title,
+    hint,
+    onClick,
+    disabled,
+}: {
+    icon: typeof MessageSquareText;
+    title: string;
+    hint: string;
+    onClick?: () => void;
+    disabled?: boolean;
+}) {
+    return (
+        <button
+            type="button"
+            onClick={onClick}
+            disabled={disabled}
+            className="flex flex-col items-start gap-2 rounded-[12px] border border-border bg-card p-3 text-left transition-[border-color,background-color] duration-150 hover:border-border-strong hover:bg-paper disabled:pointer-events-none disabled:opacity-50"
+        >
+            <Icon className="h-[18px] w-[18px] text-ink-soft" aria-hidden />
+            <span>
+                <span className="block text-sm font-semibold">{title}</span>
+                <span className="block text-xs text-muted-foreground">{hint}</span>
+            </span>
+        </button>
     );
 }

@@ -13,7 +13,6 @@ import {
   INSTAGRAM_OAUTH_CHANNEL,
   INSTAGRAM_OAUTH_SUCCESS,
 } from "@/constants";
-import { BackgroundGlow } from "@/components/marketing/background-glow";
 import { InstagramIcon } from "@/components/icons/instagram-icon";
 
 export default function OauthConnectingPage() {
@@ -81,170 +80,39 @@ export default function OauthConnectingPage() {
     status === "error" || !code;
 
   return (
-    <div
-      className="
-        relative flex min-h-screen
-        items-center justify-center
-        overflow-hidden
-        bg-background px-6
-      "
-    >
-      <BackgroundGlow />
-
-      <div
-        className="
-          relative z-10
-          w-full max-w-md
-        "
-      >
-        <div
-          className="
-            rounded-3xl
-            border border-border/70
-            bg-card/90
-            p-10
-            text-center
-            shadow-[var(--shadow-lg)]
-            backdrop-blur-xl
-          "
-        >
-          <div
-            className="
-              mx-auto mb-8
-              flex h-20 w-20
-              items-center justify-center
-              rounded-3xl
-              bg-surface
-            "
+    <main className="flex min-h-screen items-center justify-center bg-rail px-6 py-10 text-white">
+      <div className="w-full max-w-sm text-center" role="status" aria-live="polite">
+        <div className="relative mx-auto h-20 w-20">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/owl-light.png" alt="" width={80} height={80} />
+          <span
+            className={`absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full ring-4 ring-rail ${
+              isError ? "bg-danger text-white" : isSuccess ? "bg-success text-white" : "bg-accent text-ink"
+            }`}
           >
-            {isLoading && (
-              <Loader2
-                className="
-                  h-10 w-10
-                  animate-spin
-                  text-primary
-                "
-              />
-            )}
-
-            {isSuccess && (
-              <CheckCircle2
-                className="
-                  h-10 w-10
-                  text-green-500
-                "
-              />
-            )}
-
-            {isError && (
-              <AlertCircle
-                className="
-                  h-10 w-10
-                  text-red-500
-                "
-              />
-            )}
-          </div>
-
-          <div
-            className="
-              mb-6 flex
-              items-center justify-center
-              gap-3
-            "
-          >
-            <InstagramIcon
-              className="
-                h-7 w-7
-              "
-            />
-
-            <span
-              className="
-                text-lg font-semibold
-                text-primary
-              "
-            >
-              Instagram Connection
-            </span>
-          </div>
-
-          {isLoading && (
-            <>
-              <h1
-                className="
-                  text-3xl font-bold
-                  tracking-tight
-                "
-              >
-                Connecting your account
-              </h1>
-
-              <p
-                className="
-                  mt-4
-                  text-base leading-7
-                  text-muted-foreground
-                "
-              >
-                Securely linking your Instagram
-                workspace. This will only take a
-                few seconds.
-              </p>
-            </>
-          )}
-
-          {isSuccess && (
-            <>
-              <h1
-                className="
-                  text-3xl font-bold
-                  tracking-tight
-                "
-              >
-                Instagram connected
-              </h1>
-
-              <p
-                className="
-                  mt-4
-                  text-base leading-7
-                  text-muted-foreground
-                "
-              >
-                Your account has been connected
-                successfully. Redirecting you back
-                to your dashboard.
-              </p>
-            </>
-          )}
-
-          {isError && (
-            <>
-              <h1
-                className="
-                  text-3xl font-bold
-                  tracking-tight
-                "
-              >
-                Connection failed
-              </h1>
-
-              <p
-                className="
-                  mt-4
-                  text-base leading-7
-                  text-muted-foreground
-                "
-              >
-                Something went wrong while
-                connecting your Instagram account.
-                This window will close automatically.
-              </p>
-            </>
-          )}
+            {isLoading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+            {isSuccess && <CheckCircle2 className="h-4 w-4" aria-hidden />}
+            {isError && <AlertCircle className="h-4 w-4" aria-hidden />}
+          </span>
         </div>
+
+        <p className="mt-8 inline-flex items-center gap-2 text-sm font-medium text-rail-text">
+          <InstagramIcon className="h-4 w-4" />
+          Instagram connection
+        </p>
+
+        <h1 className="mt-3 font-display text-3xl font-bold tracking-[-0.03em]">
+          {isLoading && "Connecting your account"}
+          {isSuccess && "Instagram connected"}
+          {isError && "Connection failed"}
+        </h1>
+
+        <p className="mt-3 text-[15px] leading-7 text-rail-text">
+          {isLoading && "Finishing the link with Instagram. This takes a few seconds."}
+          {isSuccess && "You're all set. This window closes by itself and your dashboard updates."}
+          {isError && "Something went wrong while connecting your Instagram account. This window will close; please try connecting again."}
+        </p>
       </div>
-    </div>
+    </main>
   );
 }

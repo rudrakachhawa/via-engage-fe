@@ -1,5 +1,7 @@
 import { Check } from "lucide-react";
 
+import { cn } from "@/lib/utils";
+
 interface OnboardingStepProps {
     step: number;
     title: string;
@@ -16,98 +18,43 @@ export function OnboardingStep({
     children,
 }: OnboardingStepProps) {
     return (
-        <div
-            className={`
-        flex items-start gap-4
-        rounded-xl
-        p-5
-        transition-all
-        ${status === "completed"
-                    ? `
-              border border-primary/20
-              bg-surface-low
-            `
-                    : ""
-                }
-
-        ${status === "active"
-                    ? `
-              border-2 border-primary
-              bg-white
-              ring-4 ring-primary/5
-            `
-                    : ""
-                }
-
-        ${status === "pending"
-                    ? `
-              border border-border
-              bg-white
-              opacity-60
-            `
-                    : ""
-                }
-      `}
+        <li
+            className={cn(
+                "relative grid grid-cols-[2rem_1fr] gap-x-4 pb-7 last:pb-0",
+                "before:absolute before:left-[15px] before:top-9 before:bottom-1 before:w-px before:bg-border last:before:hidden"
+            )}
         >
-            <div
-                className={`
-          flex h-9 w-9
-          shrink-0 items-center justify-center
-          rounded-full
-        ${status === "completed"
-                        ? "bg-primary text-white"
-                        : ""
-                    }
-
-        ${status !== "completed"
-                        ? "border-2 border-primary"
-                        : ""
-                    }
-        `}
-            >
-                {status === "completed" ? (
-                    <Check className="h-4 w-4" />
-                ) : (
-                    <span
-                        className="
-              text-sm font-semibold
-              text-primary
-            "
-                    >
-                        {step}
-                    </span>
+            <span
+                className={cn(
+                    "relative z-10 flex h-8 w-8 items-center justify-center rounded-full text-sm font-semibold",
+                    status === "completed" && "bg-ink text-accent",
+                    status === "active" && "bg-accent text-ink ring-4 ring-accent-soft",
+                    status === "pending" && "border border-border-strong bg-card text-muted-foreground"
                 )}
-            </div>
+            >
+                {status === "completed" ? <Check className="h-4 w-4" aria-hidden /> : step}
+                <span className="sr-only">
+                    {status === "completed" ? " (done)" : status === "active" ? " (next)" : " (later)"}
+                </span>
+            </span>
 
-            <div className="flex-1">
+            <div className="pt-1">
                 <h3
-                    className={`
-            text-sm font-semibold
-            ${status === "completed"
-                            ? "text-primary"
-                            : "text-foreground"
-                        }
-          `}
+                    className={cn(
+                        "text-[15px] font-semibold",
+                        status === "completed" && "text-muted-foreground line-through decoration-border-strong",
+                        status === "pending" && "text-muted-foreground"
+                    )}
                 >
                     {title}
                 </h3>
 
-                <p
-                    className="
-            mt-1
-            text-sm leading-6
-            text-muted-foreground
-          "
-                >
+                <p className="mt-1 max-w-[56ch] text-sm leading-6 text-muted-foreground">
                     {description}
                 </p>
 
-                {children && (
-                    <div className="mt-5">
-                        {children}
-                    </div>
-                )}
+                {children && <div className="mt-4">{children}</div>}
             </div>
-        </div>
+        </li>
     );
 }

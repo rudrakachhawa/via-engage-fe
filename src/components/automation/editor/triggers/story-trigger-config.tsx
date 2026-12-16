@@ -4,11 +4,9 @@ export function StoryTriggerConfig() {
     return (
         <MediaKeywordTriggerConfig
             type="STORY"
-            title="Select Story"
-            placeholder="
-        wow, fire, link...
-      "
-            helperText="Keywords are required to trigger automation."
+            title="Story"
+            placeholder="wow, fire, link..."
+            helperText="Add at least one. A story reply containing any of these words starts the automation."
         />
     );
 }

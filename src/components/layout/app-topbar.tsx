@@ -1,73 +1,64 @@
 "use client";
 
-import { Bell } from "lucide-react";
+import { Menu, X } from "lucide-react";
+import { useEffect, useState } from "react";
 
-import { ProfileAvatar } from "@/components/dashboard/profile-avatar";
+import { Logo } from "@/components/brand/logo";
 
+import { AppSidebar } from "./app-sidebar";
+
+/** Small screens only: a navy bar with the rail as a drawer. */
 export function AppTopbar() {
+    const [open, setOpen] = useState(false);
+    useEffect(() => {
+        if (!open) return;
+        function handleKey(event: KeyboardEvent) {
+            if (event.key === "Escape") setOpen(false);
+        }
+        document.addEventListener("keydown", handleKey);
+        return () => document.removeEventListener("keydown", handleKey);
+    }, [open]);
+
     return (
-        <header
+        <>
+            <header className="sticky top-0 z-40 flex h-14 items-center justify-between bg-rail px-4 lg:hidden">
+                <Logo tone="light" href="/dashboard" size={26} />
 
-            className="
-          z-40
-        flex h-16
-        items-center justify-between
-        bg-background/90
-        px-6
-        backdrop-blur-xl
-        lg:px-8
-      "
-        >
-            <div
-                className="
-                flex items-center 
-                gap-2
-          text-[28px]
-          font-bold
-          tracking-[-0.03em]
-          text-primary
-        "
-            >
-                <img
-                    src="/appIcon.png"
-
-                    alt="Logo"
-                    width={60}
-                    height={60}
-                />
-                ezzzDM
-            </div>
-
-            <div
-                className="
-          ml-auto
-          flex items-center gap-4
-        "
-            >
-                {/* <button
-                    className="
-            relative rounded-xl
-            p-2
-            text-muted-foreground
-            transition-colors
-            hover:bg-surface
-            hover:text-foreground
-          "
+                <button
+                    type="button"
+                    onClick={() => setOpen(true)}
+                    aria-label="Open menu"
+                    aria-expanded={open}
+                    className="flex h-10 w-10 items-center justify-center rounded-[10px] text-white hover:bg-rail-raised"
                 >
-                    <Bell className="h-5 w-5" />
+                    <Menu className="h-5 w-5" />
+                </button>
+            </header>
 
+            {open && (
+                <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
                     <div
-                        className="
-              absolute right-2 top-2
-              h-2 w-2
-              rounded-full
-              bg-secondary
-            "
+                        className="animate-fade absolute inset-0 bg-ink/50"
+                        onClick={() => setOpen(false)}
                     />
-                </button> */}
-
-                <ProfileAvatar />
-            </div>
-        </header>
+                    <div
+                        className="absolute inset-y-0 left-0 flex animate-[owl-rise_260ms_var(--ease-out)_both]"
+                        onClick={(event) => {
+                            if ((event.target as HTMLElement).closest("a")) setOpen(false);
+                        }}
+                    >
+                        <AppSidebar onNavigate={() => setOpen(false)} />
+                        <button
+                            type="button"
+                            onClick={() => setOpen(false)}
+                            aria-label="Close menu"
+                            className="ml-2 mt-3 flex h-10 w-10 items-center justify-center rounded-[10px] bg-rail text-white"
+                        >
+                            <X className="h-5 w-5" />
+                        </button>
+                    </div>
+                </div>
+            )}
+        </>
     );
 }

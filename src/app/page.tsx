@@ -1,20 +1,22 @@
-import { BackgroundGlow } from "@/components/marketing/background-glow";
 import { FeaturesGrid } from "@/components/marketing/features-grid";
 import { HeroSection } from "@/components/marketing/hero-section";
 import { Navbar } from "@/components/marketing/navbar";
+import { SiteFooter } from "@/components/marketing/site-footer";
 
 export default function HomePage() {
   return (
     <>
-      <BackgroundGlow />
-
       <Navbar />
 
-      <main className="container-app">
+      <main>
         <HeroSection />
 
-        <FeaturesGrid />
+        <div className="container-app">
+          <FeaturesGrid />
+        </div>
       </main>
+
+      <SiteFooter />
     </>
   );
 }

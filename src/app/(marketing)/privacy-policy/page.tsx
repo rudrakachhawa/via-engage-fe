@@ -5,91 +5,40 @@ import {
     Mail,
 } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
-import { BackgroundGlow } from "@/components/marketing/background-glow";
+import Link from "next/link";
+
+import { Logo } from "@/components/brand/logo";
+import { buttonVariants } from "@/components/ui/button";
 
 export default function PrivacyPolicyPage() {
     return (
-        <div
-            className="
-          relative min-h-screen
-          overflow-hidden
-          bg-background
-        "
-        >
-            <BackgroundGlow />
+        <div className="min-h-screen bg-background">
+            <header className="bg-rail">
+                <div className="container-app flex h-16 items-center justify-between">
+                    <Logo tone="light" size={30} />
+                    <Link href="/" className="text-sm font-medium text-rail-text hover:text-white">
+                        Back to home
+                    </Link>
+                </div>
+            </header>
 
-            <main
-                className="
-            relative z-10
-            flex justify-center
-            px-6 py-16
-            lg:px-8
-          "
-            >
-                <div className="w-full max-w-4xl">
-                    <div
-                        className="
-                mb-12
-                flex items-center justify-center gap-3
-              "
-                    >
-
-                        <span
-                            className="
-                            flex items-center
-                  text-2xl font-bold
-                  tracking-tight
-                  text-primary
-                "
-                        >
-                            <img
-                                src="/appIcon.png"
-                                alt="Logo"
-                                width={60}
-                                height={60}
-                            />
-                            ezzzDM
-                        </span>
-                    </div>
-
-                    <section className="mb-12 text-center">
-                        <h1
-                            className="
-                  text-5xl font-bold
-                  tracking-tight
-                  text-foreground
-                "
-                        >
-                            Privacy Policy
+            <main className="container-app py-12 md:py-16">
+                <div className="mx-auto w-full max-w-3xl">
+                    <section className="mb-10">
+                        <h1 className="font-display text-4xl font-bold tracking-[-0.03em] md:text-5xl">
+                            Privacy policy
                         </h1>
 
-                        <p
-                            className="
-                  mt-4
-                  text-sm font-medium
-                  text-muted-foreground
-                "
-                        >
+                        <p className="mt-3 text-sm font-medium text-muted-foreground">
                             Last updated: May 22, 2026
                         </p>
                     </section>
 
-                    <div
-                        className="
-                mb-12
-                space-y-12
-                rounded-[28px]
-                border border-border
-                bg-card
-                p-8 shadow-sm
-                md:p-12
-              "
-                    >
+                    <div className="mb-12 space-y-12 rounded-[16px] border border-border bg-card p-6 shadow-[var(--shadow-sm)] md:p-10">
                         <section className="space-y-6">
                             <p
                                 className="
-                    leading-8
+                    leading-7
                     text-muted-foreground
                   "
                             >
@@ -104,7 +53,7 @@ export default function PrivacyPolicyPage() {
 
                             <p
                                 className="
-                    leading-8
+                    leading-7
                     text-muted-foreground
                   "
                             >
@@ -121,9 +70,9 @@ export default function PrivacyPolicyPage() {
                             <h2
                                 className="
                     mb-6
-                    text-3xl font-semibold
+                    text-2xl font-semibold
                     tracking-tight
-                    text-primary
+                    text-ink
                   "
                             >
                                 Interpretation and Definitions
@@ -142,7 +91,7 @@ export default function PrivacyPolicyPage() {
 
                                     <p
                                         className="
-                        leading-8
+                        leading-7
                         text-muted-foreground
                       "
                                     >
@@ -217,9 +166,9 @@ export default function PrivacyPolicyPage() {
                             <h2
                                 className="
                     mb-6
-                    text-3xl font-semibold
+                    text-2xl font-semibold
                     tracking-tight
-                    text-primary
+                    text-ink
                   "
                             >
                                 Collecting and Using Your
@@ -295,7 +244,7 @@ export default function PrivacyPolicyPage() {
                                                     className="
                               mt-1 h-5 w-5
                               shrink-0
-                              text-primary
+                              text-ink
                             "
                                                 />
 
@@ -318,9 +267,9 @@ export default function PrivacyPolicyPage() {
                             <h2
                                 className="
                     mb-6
-                    text-3xl font-semibold
+                    text-2xl font-semibold
                     tracking-tight
-                    text-primary
+                    text-ink
                   "
                             >
                                 Retention and Transfer of Data
@@ -329,7 +278,7 @@ export default function PrivacyPolicyPage() {
                             <div className="space-y-6">
                                 <p
                                     className="
-                      leading-8
+                      leading-7
                       text-muted-foreground
                     "
                                 >
@@ -341,7 +290,7 @@ export default function PrivacyPolicyPage() {
 
                                 <p
                                     className="
-                      leading-8
+                      leading-7
                       text-muted-foreground
                     "
                                 >
@@ -357,9 +306,9 @@ export default function PrivacyPolicyPage() {
                             <h2
                                 className="
                     mb-6
-                    text-3xl font-semibold
+                    text-2xl font-semibold
                     tracking-tight
-                    text-primary
+                    text-ink
                   "
                             >
                                 Contact Us
@@ -385,7 +334,7 @@ export default function PrivacyPolicyPage() {
                                     <Mail
                                         className="
                         h-6 w-6
-                        text-primary
+                        text-ink
                       "
                                     />
                                 </div>
@@ -404,7 +353,7 @@ export default function PrivacyPolicyPage() {
                                         className="
                         mt-1 block
                         font-semibold
-                        text-primary
+                        text-ink
                         hover:underline
                       "
                                     >
@@ -415,40 +364,14 @@ export default function PrivacyPolicyPage() {
                         </section>
                     </div>
 
-                    <footer className="pb-24 text-center">
-                        <p
-                            className="
-                  mb-6
-                  text-sm
-                  text-muted-foreground
-                "
-                        >
-                            By continuing, you acknowledge
-                            that you have read and understood
-                            our Privacy Policy.
-                        </p>
-
-                        <div
-                            className="
-                  flex flex-col
-                  justify-center gap-4
-                  sm:flex-row
-                "
-                        >
-                            <Button
-                                variant="secondary"
-                                size="lg"
-                            >
-                                Download PDF
-                            </Button>
-
-                            <Button size="lg">
-                                Accept & Continue
-                            </Button>
-                        </div>
+                    <footer className="flex flex-col items-start justify-between gap-4 border-t border-border pb-16 pt-6 text-sm text-muted-foreground sm:flex-row sm:items-center">
+                        <p>Questions about your data? Email support@ezzzdm.org.</p>
+                        <Link href="/" className={buttonVariants({ variant: "secondary" })}>
+                            Back to home
+                        </Link>
                     </footer>
                 </div>
             </main>
         </div>
     );
-}
+}

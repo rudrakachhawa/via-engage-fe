@@ -2,14 +2,26 @@
 
 import {
     KeyboardEvent,
+    useId,
     useState,
 } from "react";
 
 import { X } from "lucide-react";
 import { useAutomationBuilder } from "@/hooks/use-automation-builder";
 
+interface KeywordsInputProps {
+    id?: string;
+    placeholder?: string;
+    describedBy?: string;
+}
 
-export function KeywordsInput() {
+export function KeywordsInput({
+    id,
+    placeholder = "Type a word and press Enter",
+    describedBy,
+}: KeywordsInputProps = {}) {
+    const fallbackId = useId();
+    const inputId = id ?? fallbackId;
     const { state, updateBuilder } = useAutomationBuilder()
     const value = state.keywords
     const onChange = (arr: string[]) => {
@@ -80,51 +92,55 @@ export function KeywordsInput() {
     return (
         <div
             className="
-        flex min-h-[52px]
+        flex min-h-11
         flex-wrap items-center
-        gap-2
-        rounded-xl
-        border border-border
-        bg-background
-        px-3 py-2
-        transition-all
-        focus-within:border-primary
-        focus-within:ring-4
-        focus-within:ring-primary/10
+        gap-1.5
+        rounded-[10px]
+        border border-input
+        bg-card
+        px-2 py-1.5
+        transition-[border-color,box-shadow] duration-150
+        hover:border-border-strong
+        focus-within:border-ink
+        focus-within:shadow-[0_0_0_3px_var(--amber-soft)]
       "
         >
             {value.map((keyword) => (
-                <div
+                <span
                     key={keyword}
                     className="
-            flex items-center gap-2
-            rounded-full
-            bg-primary/10
-            px-3 py-1.5
-            text-sm font-medium
-            text-primary
+            inline-flex items-center gap-1
+            rounded-md
+            bg-accent
+            py-1 pl-2 pr-1
+            font-mono text-[13px] font-medium
+            text-ink
           "
                 >
-                    <span>{keyword}</span>
+                    {keyword}
 
                     <button
+                        type="button"
                         onClick={() =>
                             removeKeyword(
                                 keyword
                             )
                         }
+                        aria-label={`Remove keyword ${keyword}`}
                         className="
-              rounded-full
+              flex h-5 w-5 items-center justify-center
+              rounded
               transition-colors
-              hover:bg-primary/10
+              hover:bg-ink/10
             "
                     >
                         <X className="h-3 w-3" />
                     </button>
-                </div>
+                </span>
             ))}
 
             <input
+                id={inputId}
                 value={input}
                 onChange={(e) =>
                     setInput(
@@ -132,15 +148,22 @@ export function KeywordsInput() {
                     )
                 }
                 onKeyDown={handleKeyDown}
-                placeholder="Type and press enter..."
+                onBlur={() => {
+                    if (input.trim()) {
+                        addKeyword(input);
+                        setInput("");
+                    }
+                }}
+                aria-describedby={describedBy}
+                placeholder={value.length ? "Add another…" : placeholder}
                 className="
-          h-8 flex-1
+          h-7 min-w-[140px] flex-1
           border-none
           bg-transparent
-          px-1
+          px-1.5
           text-sm
           outline-none
-          placeholder:text-muted-foreground
+          placeholder:text-muted-foreground/80
         "
             />
         </div>

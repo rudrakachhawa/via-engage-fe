@@ -10,7 +10,7 @@ import {
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 
-import { Button } from "@/components/ui/button";
+import { Button, type ButtonProps } from "@/components/ui/button";
 import { InstagramIcon } from "@/components/icons/instagram-icon";
 import {
     INSTAGRAM_AUTH_URL,
@@ -23,7 +23,15 @@ import { setUser } from "@/store/slices/userSlice";
 // How long we keep listening for the popup's success message.
 const OAUTH_LISTEN_TIMEOUT_MS = 10 * 60 * 1000;
 
-export function InstagramAuthButton({ buttonText = 'Connect Instagram' }: { buttonText?: string }) {
+export function InstagramAuthButton({
+    buttonText = 'Connect Instagram',
+    variant = 'primary',
+    className,
+}: {
+    buttonText?: string;
+    variant?: ButtonProps['variant'];
+    className?: string;
+}) {
     const router = useRouter();
 
     const dispatch = useAppDispatch();
@@ -166,26 +174,17 @@ export function InstagramAuthButton({ buttonText = 'Connect Instagram' }: { butt
         <Button
             onClick={handleConnectInstagram}
             disabled={loading}
-            className="
-        gap-2
-      "
+            variant={variant}
+            className={className}
         >
             {loading ? (
-                <Loader2
-                    className="
-            h-4 w-4 animate-spin
-          "
-                />
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
             ) : (
-                <InstagramIcon
-                    className="
-            h-5 w-5
-          "
-                />
+                <InstagramIcon className="h-[18px] w-[18px]" />
             )}
 
             {loading
-                ? "Connecting..."
+                ? "Waiting for Instagram…"
                 : buttonText}
         </Button>
     );

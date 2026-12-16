@@ -28,9 +28,13 @@ export function GoogleAuthButton({
     const [loading, setLoading] =
         useState(false);
 
+    const [error, setError] =
+        useState<string | null>(null);
+
     const handleLogin = async () => {
         try {
             setLoading(true);
+            setError(null);
 
             const result =
                 await signInWithPopup(
@@ -54,36 +58,39 @@ export function GoogleAuthButton({
 
         } catch (err) {
             console.log(err);
+            const code = (err as { code?: string })?.code;
+            if (code !== "auth/popup-closed-by-user" && code !== "auth/cancelled-popup-request") {
+                setError("We couldn't sign you in. Please try again.");
+            }
         } finally {
             setLoading(false);
         }
     };
 
     return (
+        <>
         <Button
             size="lg"
             variant="secondary"
             disabled={loading}
             onClick={handleLogin}
-            className={`
-        h-14 w-full
-        justify-center
-        rounded-xl
-        bg-background
-        text-foreground
-        hover:bg-muted
-        ${className || ""}
-      `}
+            className={`w-full ${className || ""}`}
         >
             {loading ? (
-                <Loader2 className="h-5 w-5 animate-spin" />
+                <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
             ) : (
                 <GoogleIcon />
             )}
 
             {loading
-                ? "Connecting..."
+                ? "Signing in…"
                 : "Continue with Google"}
         </Button>
+        {error && (
+            <p role="alert" className="mt-3 text-sm font-medium text-danger">
+                {error}
+            </p>
+        )}
+        </>
     );
-}
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
+import { Loader2 } from "lucide-react";
 
 
 import {
@@ -8,6 +9,7 @@ import {
   AutomationBuilderState,
 } from "@/context/automation-builder-context";
 
+import { EditorValidationProvider } from "@/context/editor-validation-context";
 import { AutomationEditorNavbar } from "@/components/automation/automation-editor-navbar";
 
 import { MessagePreviewCard } from "@/components/automation/editor/message-preview-card";
@@ -18,39 +20,21 @@ import { useAutomationById } from "@/hooks/automation.hooks";
 
 function AutomationEditorContent() {
   return (
-    <div
-      className="
-        -mx-6
-        lg:-mx-8
-      "
-    >
+    <div className="min-h-screen">
       <AutomationEditorNavbar />
 
-      <div
-        className="
-          mx-auto
-          max-w-[1440px]
-          px-6 py-8
-          lg:px-8
-        "
-      >
-        <div className="space-y-8">
+      <div className="mx-auto grid max-w-[1320px] grid-cols-1 gap-6 px-4 py-6 md:px-8 md:py-8 xl:grid-cols-[minmax(0,1fr)_400px] xl:gap-8">
+        <div className="flex min-w-0 flex-col gap-6">
           <SelectAccountCard />
 
           <TriggerConfigCard />
 
-          <section
-            className="
-              grid grid-cols-1
-              gap-8
-              xl:grid-cols-2
-            "
-          >
-            <ResponseConfigCard />
-
-            <MessagePreviewCard />
-          </section>
+          <ResponseConfigCard />
         </div>
+
+        <aside className="xl:sticky xl:top-28 xl:max-h-[calc(100vh-8rem)] xl:self-start xl:overflow-y-auto">
+          <MessagePreviewCard />
+        </aside>
       </div>
     </div>
   );
@@ -65,14 +49,9 @@ export default function AutomationEditorPage() {
 
   if (status === "pending") {
     return (
-      <div
-        className="
-          flex min-h-[70vh]
-          items-center
-          justify-center
-        "
-      >
-        Loading...
+      <div className="flex min-h-[70vh] items-center justify-center gap-3 text-sm text-muted-foreground" role="status">
+        <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
+        Loading automation…
       </div>
     );
   }
@@ -149,7 +128,9 @@ Once you're done, click the "I'm Following" button below and I'll send it right 
 
   return (
     <AutomationBuilderProvider initialState={initialState}>
-      <AutomationEditorContent />
+      <EditorValidationProvider>
+        <AutomationEditorContent />
+      </EditorValidationProvider>
     </AutomationBuilderProvider>
   );
 }

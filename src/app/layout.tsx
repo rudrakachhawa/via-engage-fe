@@ -1,17 +1,30 @@
-import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
 import { Providers } from "./providers";
 import "./globals.css";
 
-const inter = Inter({
+const geist = Geist({
   subsets: ["latin"],
-  variable: "--font-sans",
+  variable: "--font-geist",
+  display: "swap",
+});
+
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-geist-mono",
+  display: "swap",
+});
+
+const bricolage = Bricolage_Grotesque({
+  subsets: ["latin"],
+  variable: "--font-bricolage",
   display: "swap",
 });
 
 export const metadata: Metadata = {
   title: "ezzzDM",
-  description: "Instagram automation platform",
+  description:
+    "Instagram engagement automation: auto DMs, comment and DM replies, lead generation, automatic posting and an MCP connector for AI assistants.",
   icons: {
     icon: [
       {
@@ -22,6 +35,10 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  themeColor: "#0f1631",
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -30,10 +47,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} h-full antialiased`}
+      className={`${geist.variable} ${geistMono.variable} ${bricolage.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="min-h-screen bg-background text-foreground font-sans">
+      <body className="min-h-screen bg-background font-sans text-foreground">
         <Providers>{children}</Providers>
       </body>
     </html>

@@ -1,9 +1,13 @@
 "use client";
-import { InstagramAuthButton } from "../auth/instagram-auth-button";
-import { OnboardingStep } from "./onboarding-step";
+import Link from "next/link";
+
+import { buttonVariants } from "@/components/ui/button";
 import { useAutomations } from "@/hooks/automation.hooks";
-import { CreateAutomationButton } from "../automation/create-automation-button";
 import { useUserData } from "@/hooks/user.hooks";
+
+import { InstagramAuthButton } from "../auth/instagram-auth-button";
+import { CreateAutomationButton } from "../automation/create-automation-button";
+import { OnboardingStep } from "./onboarding-step";
 
 export function SetupProgress() {
     const { data: userData } = useUserData();
@@ -21,53 +25,25 @@ export function SetupProgress() {
     let completedSteps = 1; // Account created is always done
     if (isInstagramConnected) completedSteps += 1;
     if (hasAutomation) completedSteps += 1;
-    const percentComplete = Math.round((completedSteps / totalSteps) * 100);
 
     return (
-        <div
-            className="
-        h-full
-        rounded-2xl
-        border border-border
-        bg-card
-        p-8
-        shadow-sm
-      "
-        >
-            <div
-                className="
-              mb-8
-              flex items-center justify-between
-            "
-            >
-                <h2
-                    className="
-                text-2xl font-semibold
-                tracking-tight
-              "
-                >
-                    Setup Progress
+        <section className="rounded-[16px] border border-border bg-card p-6 shadow-[var(--shadow-sm)] md:p-7">
+            <div className="mb-7 flex items-center justify-between gap-4">
+                <h2 className="text-lg font-semibold tracking-[-0.01em]">
+                    Get your first automation live
                 </h2>
 
-                <div
-                    className="
-                rounded-full
-                bg-tertiary/10
-                px-4 py-1.5
-                text-sm font-semibold
-                text-tertiary
-              "
-                >
-                    {percentComplete}% Complete
-                </div>
+                <span className="tabular rounded-full bg-paper-sunken px-3 py-1 text-xs font-semibold text-ink-soft">
+                    {completedSteps} of {totalSteps} done
+                </span>
             </div>
 
-            <div className="space-y-5">
+            <ol>
                 <OnboardingStep
                     step={1}
                     status="completed"
-                    title="Account Created"
-                    description="Your workspace is ready and configured."
+                    title="Create your account"
+                    description="Your workspace is ready."
                 />
 
                 <OnboardingStep
@@ -78,7 +54,7 @@ export function SetupProgress() {
                             : "active"
                     }
                     title="Connect Instagram"
-                    description="Securely link your professional account to start managing posts and insights."
+                    description="Link an Instagram professional account through Instagram's own login so ezzzDM can read comments and send DMs."
                 >
                     {!isInstagramConnected && <InstagramAuthButton />}
                 </OnboardingStep>
@@ -90,23 +66,22 @@ export function SetupProgress() {
                             ? (hasAutomation ? "completed" : "active")
                             : "pending"
                     }
-                    title="Create your first Automation"
-                    description="Set up your first workflow to handle comments and automate engagement."
+                    title="Create your first automation"
+                    description="Pick a trigger, choose the words to watch for and write the DM people receive."
                 >
                     {isInstagramConnected && !hasAutomation && (
-                        <CreateAutomationButton />
+                        <CreateAutomationButton variant="accent" />
                     )}
                     {isInstagramConnected && hasAutomation && (
-                        <button
-                            className="mt-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90 transition-colors"
-                            onClick={() => window.location.href = "/automations"}
+                        <Link
+                            href="/automations"
+                            className={buttonVariants({ variant: "secondary", size: "sm" })}
                         >
-                            See all Automations
-                        </button>
+                            See all automations
+                        </Link>
                     )}
                 </OnboardingStep>
-
-            </div>
-        </div>
+            </ol>
+        </section>
     );
 }

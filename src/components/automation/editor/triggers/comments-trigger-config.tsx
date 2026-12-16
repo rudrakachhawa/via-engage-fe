@@ -6,15 +6,13 @@ export function CommentsTriggerConfig() {
         <>
             <MediaKeywordTriggerConfig
                 type="FEED"
-                title="Select Post / Reel"
-                placeholder="
-        Type and press enter...
-      "
-                helperText="
-        Keywords are required to trigger automation.
-      "
+                title="Post or reel"
+                placeholder="Type and press enter..."
+                helperText="Add at least one. A comment containing any of these words starts the automation."
             />
-            <CommentRepliesEditor />
+            <div className="border-t border-border pt-6">
+                <CommentRepliesEditor />
+            </div>
         </>
     );
 }

@@ -23,26 +23,25 @@ export const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(
         role="switch"
         aria-checked={checked}
         disabled={disabled}
-        tabIndex={disabled ? -1 : 0}
         ref={ref}
         onClick={handleClick}
         className={`
-          relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent 
-          transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 
-          ${checked ? "bg-primary" : "bg-muted"}
-          ${disabled ? "opacity-50 cursor-not-allowed" : ""}
+          relative inline-flex h-6 w-11 shrink-0 items-center rounded-full
+          border transition-colors duration-200 ease-out
+          focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink
+          ${checked ? "border-success bg-success" : "border-border-strong bg-paper-sunken"}
+          ${disabled ? "cursor-not-allowed opacity-50" : ""}
           ${className}
         `}
         {...props}
       >
         <span
           className={`
-            pointer-events-none inline-block h-5 w-5 transform rounded-full bg-background 
-            shadow ring-0 transition duration-200 ease-in-out
-            ${checked ? "translate-x-5" : "translate-x-0"}
+            pointer-events-none inline-block h-[18px] w-[18px] rounded-full bg-white
+            shadow-[0_1px_3px_rgba(15,22,49,0.3)] transition-transform duration-200 ease-[var(--ease-out)]
+            ${checked ? "translate-x-[22px]" : "translate-x-[2px]"}
           `}
         />
-        {/* Hide label if any; required for accessibility but not visually */}
         <span className="sr-only">{props["aria-label"] ?? "Toggle"}</span>
       </button>
     );

@@ -2,39 +2,19 @@ import Link from "next/link";
 
 export function AuthFooter() {
     return (
-        <footer
-            className="
-        mt-8
-        flex items-center justify-center gap-4
-        text-sm text-muted-foreground
-      "
-        >
-            <Link
-                href="/terms"
-                className="
-          transition-colors
-          hover:text-foreground
-        "
-            >
-                Terms of Service
-            </Link>
-
-            <div
-                className="
-          h-1 w-1 rounded-full
-          bg-border
-        "
-            />
-
+        <footer className="mt-12 flex items-center gap-4 border-t border-border pt-6 text-sm text-muted-foreground">
             <Link
                 href="/privacy-policy"
-                className="
-          transition-colors
-          hover:text-foreground
-        "
+                className="underline-offset-4 transition-colors hover:text-foreground hover:underline"
             >
-                Privacy Policy
+                Privacy policy
             </Link>
+            <a
+                href="mailto:support@ezzzdm.org"
+                className="underline-offset-4 transition-colors hover:text-foreground hover:underline"
+            >
+                Need help?
+            </a>
         </footer>
     );
 }

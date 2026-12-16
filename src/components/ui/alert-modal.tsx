@@ -1,5 +1,10 @@
 "use client";
 
+import { useEffect, useId, useRef } from "react";
+import { Loader2 } from "lucide-react";
+
+import { Button } from "./button";
+
 interface AlertModalProps {
     open: boolean;
 
@@ -31,102 +36,70 @@ export function AlertModal({
     onClose,
     destructive = false,
 }: AlertModalProps) {
+    const titleId = useId();
+    const descriptionId = useId();
+    const cancelRef = useRef<HTMLButtonElement>(null);
+
+    useEffect(() => {
+        if (!open) return;
+
+        cancelRef.current?.focus();
+
+        function handleKey(event: KeyboardEvent) {
+            if (event.key === "Escape" && !loading) {
+                onClose();
+            }
+        }
+
+        document.addEventListener("keydown", handleKey);
+        return () => document.removeEventListener("keydown", handleKey);
+    }, [open, loading, onClose]);
+
     if (!open) return null;
 
     return (
         <div
-            className="
-        fixed inset-0 z-[100]
-        flex items-center
-        justify-center
-        bg-black/50
-        p-4
-        backdrop-blur-sm
-      "
+            className="animate-fade fixed inset-0 z-[100] flex items-end justify-center bg-ink/55 p-4 sm:items-center"
+            onMouseDown={(event) => {
+                if (event.target === event.currentTarget && !loading) onClose();
+            }}
         >
             <div
-                className="
-          w-full max-w-md
-          rounded-3xl
-          border border-border
-          bg-card
-          p-6
-          shadow-2xl
-        "
+                role="alertdialog"
+                aria-modal="true"
+                aria-labelledby={titleId}
+                aria-describedby={descriptionId}
+                className="animate-rise w-full max-w-md rounded-[16px] border border-border bg-card p-6 shadow-[var(--shadow-lg)]"
             >
-                <div>
-                    <h2
-                        className="
-              text-xl
-              font-semibold
-            "
-                    >
-                        {title}
-                    </h2>
+                <h2 id={titleId} className="text-lg font-semibold tracking-[-0.01em]">
+                    {title}
+                </h2>
 
-                    <p
-                        className="
-              mt-3
-              text-sm
-              leading-6
-              text-muted-foreground
-            "
-                    >
-                        {description}
-                    </p>
-                </div>
-
-                <div
-                    className="
-            mt-6
-            flex items-center
-            justify-end
-            gap-3
-          "
+                <p
+                    id={descriptionId}
+                    className="mt-2 whitespace-pre-line text-sm leading-6 text-muted-foreground"
                 >
-                    <button
+                    {description}
+                </p>
+
+                <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                    <Button
+                        ref={cancelRef}
+                        variant="secondary"
                         onClick={onClose}
                         disabled={loading}
-                        className="
-              h-11 rounded-xl
-              border border-border
-              px-5
-              text-sm font-medium
-              transition-colors
-              hover:bg-surface
-              disabled:opacity-50
-            "
                     >
                         {cancelText}
-                    </button>
+                    </Button>
 
-                    <button
+                    <Button
+                        variant={destructive ? "danger" : "primary"}
                         onClick={onConfirm}
                         disabled={loading}
-                        className={`
-              h-11 rounded-xl
-              px-5
-              text-sm font-medium
-              text-white
-              transition-colors
-              disabled:opacity-50
-
-              ${destructive
-                                ? `
-                    bg-red-500
-                    hover:bg-red-600
-                  `
-                                : `
-                    bg-primary
-                    hover:opacity-90
-                  `
-                            }
-            `}
                     >
-                        {loading
-                            ? "Please wait..."
-                            : confirmText}
-                    </button>
+                        {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+                        {loading ? "Please wait…" : confirmText}
+                    </Button>
                 </div>
             </div>
         </div>

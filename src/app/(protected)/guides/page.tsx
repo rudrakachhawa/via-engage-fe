@@ -1,5 +1,7 @@
 "use client";
 
+import { PageHeader } from "@/components/layout/page-header";
+
 const Guides = [
     {
         title: "How to Add an Instagram Account",
@@ -41,52 +43,23 @@ function TutorialCard({
     youtubeId: string;
 }) {
     return (
-        <div
-            className="
-        overflow-hidden
-        rounded-2xl
-        border border-border
-        bg-card
-      "
-        >
-            <div
-                className="
-          aspect-video
-          overflow-hidden
-        "
-            >
+        <article className="overflow-hidden rounded-[16px] border border-border bg-card shadow-[var(--shadow-sm)]">
+            <div className="aspect-video overflow-hidden bg-ink">
                 <iframe
-                    className="
-            h-full
-            w-full
-          "
-                    src={`https://www.youtube.com/embed/${youtubeId}`}
+                    className="h-full w-full"
+                    src={`https://www.youtube-nocookie.com/embed/${youtubeId}`}
+                    allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
+                    loading="lazy"
                     title={title}
                 />
             </div>
 
             <div className="p-5">
-                <h3
-                    className="
-            font-semibold
-            text-lg
-          "
-                >
-                    {title}
-                </h3>
-
-                <p
-                    className="
-            mt-2
-            text-sm
-            text-muted-foreground
-          "
-                >
-                    {description}
-                </p>
+                <h3 className="text-base font-semibold leading-snug">{title}</h3>
+                <p className="mt-1.5 text-sm leading-6 text-muted-foreground">{description}</p>
             </div>
-        </div>
+        </article>
     );
 }
 
@@ -106,88 +79,27 @@ export default function GuidesPage() {
         );
 
     return (
-        <div className="space-y-12">
-            {/* Header */}
+        <div className="flex flex-col gap-10">
+            <PageHeader
+                title="Guides"
+                description="Short videos on connecting your Instagram account and setting up each kind of automation."
+            />
 
-            <div>
-                <h1
-                    className="
-            text-3xl font-bold
-            tracking-tight
-          "
-                >
-                    Guides
-                </h1>
-
-                <p
-                    className="
-            mt-2
-            text-muted-foreground
-          "
-                >
-                    Learn step-by-step how to connect your Instagram account and use automation features to boost your productivity and engagement.
-                </p>
-            </div>
-
-            {/* Getting Started */}
-
-            <section className="space-y-5">
-                <h2
-                    className="
-            text-xl
-            font-semibold
-          "
-                >
-                    Getting Started
-                </h2>
-
-                <div
-                    className="
-            grid gap-6
-            md:grid-cols-2
-          "
-                >
-                    {gettingStarted.map(
-                        tutorial => (
-                            <TutorialCard
-                                key={
-                                    tutorial.title
-                                }
-                                {...tutorial}
-                            />
-                        )
-                    )}
+            <section className="flex flex-col gap-4" aria-labelledby="guides-start">
+                <h2 id="guides-start" className="text-lg font-semibold">Getting started</h2>
+                <div className="grid gap-6 md:grid-cols-2">
+                    {gettingStarted.map(tutorial => (
+                        <TutorialCard key={tutorial.title} {...tutorial} />
+                    ))}
                 </div>
             </section>
 
-            {/* Automation */}
-
-            <section className="space-y-5">
-                <h2
-                    className="
-            text-xl
-            font-semibold
-          "
-                >
-                    Automation Guides
-                </h2>
-
-                <div
-                    className="
-            grid gap-6
-            md:grid-cols-2
-          "
-                >
-                    {automationGuides.map(
-                        tutorial => (
-                            <TutorialCard
-                                key={
-                                    tutorial.title
-                                }
-                                {...tutorial}
-                            />
-                        )
-                    )}
+            <section className="flex flex-col gap-4" aria-labelledby="guides-automation">
+                <h2 id="guides-automation" className="text-lg font-semibold">Automations</h2>
+                <div className="grid gap-6 md:grid-cols-2">
+                    {automationGuides.map(tutorial => (
+                        <TutorialCard key={tutorial.title} {...tutorial} />
+                    ))}
                 </div>
             </section>
         </div>

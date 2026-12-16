@@ -3,7 +3,9 @@
 import { InstagramAuthButton } from "@/components/auth/instagram-auth-button";
 import { useUserData } from "@/hooks/user.hooks";
 import { AlertModal } from "@/components/ui/alert-modal";
+import { Button } from "@/components/ui/button";
 import { Trash2 } from "lucide-react";
+import { PageHeader } from "@/components/layout/page-header";
 import { useState } from "react";
 import { removeIgAccountApi } from "@/api/user";
 import { useMutation } from "@tanstack/react-query";
@@ -43,140 +45,69 @@ export default function IgAccountsPage() {
     };
 
     return (
-        <div className="space-y-8">
-            {/* Header */}
-            <div>
-                <h1
-                    className="
-            text-3xl font-bold
-            tracking-tight
-          "
-                >
-                    Instagram Accounts
-                </h1>
+        <div className="flex flex-col gap-8">
+            <PageHeader
+                title="Instagram accounts"
+                description="The professional accounts ezzzDM can watch and reply from. Each automation runs on one of them."
+                actions={accounts.length > 0 ? (
+                    <InstagramAuthButton buttonText="Connect another account" />
+                ) : undefined}
+            />
 
-                <p
-                    className="
-            mt-2
-            text-muted-foreground
-          "
-                >
-                    Manage connected Instagram
-                    profiles used for your
-                    automations.
-                </p>
-            </div>
-
-            {/* Accounts List */}
-            {/* Accounts Grid */}
-            <div
-                className="
-    grid grid-cols-1
-    gap-4
-    md:grid-cols-2
-    xl:grid-cols-3
-  "
-            >
-                {/* Existing Accounts */}
-                {accounts.map(
-                    (account: any) => (
-                        <div
-                            key={account.userName}
-                            className="
-          flex items-center
-          justify-between
-          rounded-2xl
-          border border-border
-          bg-card
-          px-5 py-4
-        "
+            {accounts.length === 0 ? (
+                <div className="flex flex-col items-center rounded-[16px] border border-dashed border-border-strong bg-card px-6 py-16 text-center">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/brand/owl.png" alt="" width={56} height={56} className="opacity-90" />
+                    <h2 className="mt-5 text-lg font-semibold">No accounts connected</h2>
+                    <p className="mt-2 max-w-[46ch] text-sm leading-6 text-muted-foreground">
+                        Connect an Instagram business or creator account. You&apos;ll sign in on
+                        Instagram itself, and you can remove access here at any time.
+                    </p>
+                    <div className="mt-6">
+                        <InstagramAuthButton />
+                    </div>
+                </div>
+            ) : (
+                <ul className="overflow-hidden rounded-[16px] border border-border bg-card shadow-[var(--shadow-sm)]">
+                    {accounts.map((account: { userName?: string; name?: string; avatar?: string; igUserId?: string }) => (
+                        <li
+                            key={account.igUserId ?? account.userName}
+                            className="flex items-center justify-between gap-4 border-b border-border px-5 py-4 last:border-b-0"
                         >
-                            <div
-                                className="
-            flex items-center
-            gap-4
-            overflow-hidden
-          "
-                            >
+                            <div className="flex min-w-0 items-center gap-4">
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img
-                                    src={account.avatar}
-                                    alt={account.userName}
-                                    className="
-              h-12 w-12
-              shrink-0
-              rounded-xl
-              object-cover
-            "
+                                    src={account.avatar || "/brand/owl.png"}
+                                    alt=""
+                                    className="h-11 w-11 shrink-0 rounded-full border border-border object-cover"
                                 />
-
                                 <div className="min-w-0">
-                                    <p
-                                        className="
-                truncate
-                text-sm
-                font-semibold
-              "
-                                    >
-                                        @{account.userName}
-                                    </p>
-
-                                    <p
-                                        className="
-                truncate
-                text-sm
-                text-muted-foreground
-              "
-                                    >
-                                        {account.name}
-                                    </p>
+                                    <p className="truncate text-sm font-semibold">@{account.userName}</p>
+                                    {account.name && (
+                                        <p className="truncate text-sm text-muted-foreground">{account.name}</p>
+                                    )}
                                 </div>
                             </div>
 
-                            <button
-                                className="
-            flex h-10 w-10
-            shrink-0
-            items-center
-            justify-center
-            rounded-xl
-            text-red-500
-            transition-colors
-            hover:bg-red-50
-          "
+                            <Button
+                                variant="danger-ghost"
+                                size="sm"
                                 onClick={() => setSelectedAccount(account)}
+                                aria-label={`Remove @${account.userName}`}
                             >
-                                <Trash2
-                                    className="
-              h-4 w-4
-            "
-                                />
-                            </button>
-                        </div>
-                    )
-                )}
+                                <Trash2 className="h-4 w-4" aria-hidden />
+                                <span className="hidden sm:inline">Remove</span>
+                            </Button>
+                        </li>
+                    ))}
+                </ul>
+            )}
 
-                {/* Add Account */}
-                <div
-                    className="
-      flex items-center
-      justify-center
-      rounded-2xl
-      border border-dashed
-      border-border
-      bg-card
-      px-5 py-4
-    "
-                >
-                    <InstagramAuthButton buttonText="Connect a new Instagram Account" />
-                </div>
-            </div>
             <AlertModal
                 open={!!selectedAccount}
-                title="Remove Instagram Profile"
-                description={`Are you sure you want to remove @${selectedAccount?.userName}?
-
-All automations connected to this profile will be paused and deleted.`}
-                confirmText="Remove Profile"
+                title={`Remove @${selectedAccount?.userName ?? "this account"}?`}
+                description={`ezzzDM will stop watching this account. All automations connected to it will be paused and deleted.`}
+                confirmText="Remove account"
                 destructive
                 loading={removeLoading}
                 onClose={() =>
@@ -184,6 +115,6 @@ All automations connected to this profile will be paused and deleted.`}
                 }
                 onConfirm={handleRemoveAccount}
             />
-        </div >
+        </div>
     );
 }

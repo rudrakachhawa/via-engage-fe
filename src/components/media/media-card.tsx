@@ -21,6 +21,8 @@ export function MediaCard({
 }: MediaCardProps) {
     return (
         <button
+            type="button"
+            aria-pressed={Boolean(selected)}
             onClick={() =>
                 onSelect?.({
                     targetContentId: media.id,
@@ -30,82 +32,42 @@ export function MediaCard({
                 })
             }
             className={`
-          group overflow-hidden
-          rounded-2xl
-          border-2
-          bg-card
-          text-left
-          transition-all
-          relative
+          group relative overflow-hidden
+          rounded-[12px] border bg-card text-left
+          transition-[border-color,box-shadow] duration-150
           ${selected
-                    ? `
-                border-primary
-                ring-4 ring-primary/15
-              `
-                    : `
-                border-transparent
-                hover:border-primary/40
-              `
+                    ? "border-ink shadow-[0_0_0_3px_var(--amber)]"
+                    : "border-border hover:border-border-strong"
                 }
         `}
         >
-            <div
-                className="
-            aspect-square
-            overflow-hidden
-            bg-surface
-            relative
-          "
-            >
+            <div className="relative aspect-square overflow-hidden bg-paper-sunken">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                     src={
                         media.thumbnailUrl ||
                         media.mediaUrl
                     }
-                    alt="Instagram media"
-                    className="
-              h-full w-full
-              object-cover
-              transition-transform
-              duration-500
-              group-hover:scale-105
-            "
+                    alt=""
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
                 />
                 {selected && (
                     <span
-                        className="
-                            absolute
-                            top-2
-                            right-2
-                            z-10
-                            flex
-                            items-center
-                            justify-center
-                            h-6 w-6
-                            rounded-full
-                            bg-primary
-                            text-white
-                            shadow-lg
-                        "
-                        aria-label="Selected"
+                        className="absolute right-2 top-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-accent text-ink shadow-[var(--shadow-md)]"
                     >
-                        <Check size={18} />
+                        <Check className="h-4 w-4" strokeWidth={3} aria-hidden />
+                        <span className="sr-only">Selected</span>
                     </span>
                 )}
             </div>
 
-            <div className="p-3">
-                <p
-                    className="
-              line-clamp-2
-              text-xs leading-5
-              text-muted-foreground
-            "
-                >
+            <div className="p-2.5">
+                <p className="line-clamp-2 text-xs leading-5 text-muted-foreground">
                     {type === "FEED"
                         ? media.caption ||
                         "No caption"
-                        : "Instagram Story"}
+                        : "Instagram story"}
                 </p>
             </div>
         </button>

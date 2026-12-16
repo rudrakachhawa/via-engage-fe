@@ -18,14 +18,7 @@ export function MediaGrid({
     const selectedMediaId = useAutomationBuilder().state.targetContentId
 
     return (
-        <div
-            className="
-        grid grid-cols-2
-        gap-4
-        md:grid-cols-3
-        lg:grid-cols-4
-      "
-        >
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {media.map((item) => (
                 <MediaCard
                     key={item.id}
@@ -37,4 +30,4 @@ export function MediaGrid({
             ))}
         </div>
     );
-}
+}

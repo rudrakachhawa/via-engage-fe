@@ -1,11 +1,13 @@
 "use client";
 
 import {
-    CirclePlus,
-    Trash2,
+    Plus,
+    X,
 } from "lucide-react";
 
+import { fieldClassName } from "@/components/ui/input";
 import { useAutomationBuilder } from "@/hooks/use-automation-builder";
+import { cn } from "@/lib/utils";
 
 const MAX_REPLIES = 5;
 
@@ -17,7 +19,7 @@ export function CommentRepliesEditor() {
 
     const replies =
         state.commentReplies || [];
-    console.log(replies)
+
     function updateReply(
         index: number,
         value: string
@@ -62,134 +64,66 @@ export function CommentRepliesEditor() {
     }
 
     return (
-        <div className="space-y-3">
-            <div
-                className="
-          flex items-center
-          justify-between
-        "
-            >
+        <div>
+            <div className="flex items-end justify-between gap-4">
                 <div>
-                    <p
-                        className="
-              text-sm font-medium
-            "
-                    >
-                        Public replies to comments
-                    </p>
-
-                    <p
-                        className="
-              text-xs
-              text-muted-foreground
-            "
-                    >
-                        Random replies help make
-                        automations feel natural.
+                    <p className="text-sm font-medium">Public replies to the comment</p>
+                    <p className="mt-0.5 text-xs leading-5 text-muted-foreground">
+                        One is picked at random each time, so replies don&apos;t look copy-pasted.
                     </p>
                 </div>
 
-                <p
-                    className="
-            text-xs font-semibold
-            text-primary
-          "
-                >
-                    {replies.length} /{" "}
-                    {MAX_REPLIES} Active
+                <p className="tabular shrink-0 text-xs font-semibold text-muted-foreground">
+                    {replies.length} of {MAX_REPLIES}
                 </p>
             </div>
 
-            <div className="space-y-3">
+            <ul className="mt-3 flex flex-col gap-2">
                 {replies.map(
                     (
                         reply,
                         index
                     ) => (
-                        <div
-                            key={index}
-                            className="
-                flex items-center
-                gap-3
-              "
-                        >
+                        <li key={index} className="flex items-center gap-2">
                             <input
                                 value={reply}
+                                aria-label={`Public reply ${index + 1}`}
                                 onChange={(e) =>
                                     updateReply(
                                         index,
                                         e.target.value
                                     )
                                 }
-                                placeholder="
-                  Type a reply...
-                "
-                                className="
-                  h-12 flex-1
-                  rounded-xl
-                  border border-border
-                  bg-background
-                  px-4
-                  text-sm
-                  outline-none
-                  transition-colors
-                  focus:border-primary
-                "
+                                placeholder="Type a reply…"
+                                className={cn(fieldClassName, "h-10 flex-1")}
                             />
 
                             <button
+                                type="button"
                                 onClick={() =>
                                     removeReply(
                                         index
                                     )
                                 }
-                                className="
-                  flex h-10 w-10
-                  items-center
-                  justify-center
-                  rounded-lg
-                  text-red-500
-                  transition-colors
-                  hover:bg-red-50
-                "
+                                aria-label={`Remove reply ${index + 1}`}
+                                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] text-muted-foreground transition-colors hover:bg-danger-soft hover:text-danger"
                             >
-                                <Trash2
-                                    className="
-                    h-4 w-4
-                  "
-                                />
+                                <X className="h-4 w-4" />
                             </button>
-                        </div>
+                        </li>
                     )
                 )}
-            </div>
+            </ul>
 
             {replies.length <
                 MAX_REPLIES && (
                     <button
+                        type="button"
                         onClick={addReply}
-                        className="
-            flex h-12 w-full
-            items-center
-            justify-center
-            gap-2
-            rounded-xl
-            border border-dashed
-            border-border
-            text-sm font-medium
-            text-muted-foreground
-            transition-colors
-            hover:border-primary
-            hover:text-primary
-          "
+                        className="mt-2 inline-flex h-9 items-center gap-1.5 rounded-[10px] px-2.5 text-sm font-semibold text-ink-soft transition-colors hover:bg-paper hover:text-ink"
                     >
-                        <CirclePlus
-                            className="
-              h-4 w-4
-            "
-                        />
-
-                        Add another reply
+                        <Plus className="h-4 w-4" aria-hidden />
+                        Add a reply
                     </button>
                 )}
         </div>

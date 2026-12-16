@@ -1,8 +1,8 @@
 "use client"
 import {
+    AtSign,
     MessageCircle,
-    MessageSquare,
-    Repeat,
+    Send,
 } from "lucide-react";
 
 type TriggerType =
@@ -14,7 +14,7 @@ interface TriggerBadgeProps {
     triggerType: TriggerType;
 }
 
-const triggerMap = {
+export const triggerMap = {
     COMMENT: {
         label: "Comment",
         icon: MessageCircle,
@@ -22,12 +22,12 @@ const triggerMap = {
 
     DM: {
         label: "DM",
-        icon: MessageSquare,
+        icon: Send,
     },
 
     STORY_REPLY: {
-        label: "Story Reply",
-        icon: Repeat,
+        label: "Story reply",
+        icon: AtSign,
     },
 };
 
@@ -37,20 +37,14 @@ export function TriggerBadge({
     const config =
         triggerMap[triggerType];
 
+    if (!config) return null;
+
     const Icon = config.icon;
 
     return (
-        <div
-            className="
-          flex items-center gap-2
-          text-muted-foreground
-        "
-        >
-            <Icon className="h-4 w-4" />
-
-            <span className="text-sm">
-                {config.label}
-            </span>
-        </div>
+        <span className="inline-flex items-center gap-2 text-sm text-ink-soft">
+            <Icon className="h-4 w-4 text-muted-foreground" aria-hidden />
+            {config.label}
+        </span>
     );
 }

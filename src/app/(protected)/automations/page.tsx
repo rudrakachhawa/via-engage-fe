@@ -2,6 +2,7 @@
 import { AutomationFilters } from "@/components/automation/automation-filters";
 import { AutomationList } from "@/components/automation/automation-list";
 import { CreateAutomationButton } from "@/components/automation/create-automation-button";
+import { PageHeader } from "@/components/layout/page-header";
 
 import { useAutomations } from "@/hooks/automation.hooks";
 import { useState, useMemo } from "react";
@@ -66,60 +67,22 @@ export default function AutomationsPage() {
     }, [automations, filters]);
 
     return (
-        <div
-            className="
-          flex flex-col
-          gap-8
-        "
-        >
-            <div
-                className="
-            flex flex-col
-            justify-between gap-6
-            lg:flex-row
-            lg:items-end
-          "
-            >
-                <div>
-                    <h1
-                        className="
-                text-4xl font-bold
-                tracking-tight
-                text-foreground
-              "
-                    >
-                        Automations
-                    </h1>
-
-                    <p
-                        className="
-                mt-2
-                text-muted-foreground
-              "
-                    >
-                        Manage and monitor all your
-                        engagement workflows.
-                    </p>
-                </div>
-
-                <div
-                    className="
-              flex flex-wrap
-              items-end gap-4
-            "
-                >
-                    {/* Pass down filter change handler */}
-                    <AutomationFilters onChange={onFilterChange} />
-
-                    <CreateAutomationButton />
-                </div>
-            </div>
-
-            <AutomationList
-                automations={filteredAutomations}
-                isFilterApplied={isFilterApplied}
-                status={status}
+        <div className="flex flex-col gap-8">
+            <PageHeader
+                title="Automations"
+                description="Everything ezzzDM is watching for, and what it sends back."
+                actions={<CreateAutomationButton />}
             />
+
+            <div className="flex flex-col gap-4">
+                <AutomationFilters onChange={onFilterChange} />
+
+                <AutomationList
+                    automations={filteredAutomations}
+                    isFilterApplied={isFilterApplied}
+                    status={status}
+                />
+            </div>
         </div>
     );
 }
