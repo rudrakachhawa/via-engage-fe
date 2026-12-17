@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Suspense } from "react";
 import { ArrowLeft } from "lucide-react";
 
 import { PageHeader } from "@/components/layout/page-header";
@@ -14,9 +15,12 @@ export default function NewPostPage() {
                     <ArrowLeft className="h-4 w-4" aria-hidden />
                     Posts
                 </Link>
-                <PageHeader title="New post" description="Choose the account, add your media and caption, and post it to Instagram." />
+                <PageHeader title="New post" description="Choose the account, add your media and caption, then post it now or schedule it." />
             </div>
-            <PostComposer />
+            {/* The composer reads ?date= from the week planner. */}
+            <Suspense fallback={<div className="h-96 animate-pulse rounded-[14px] bg-paper-sunken" aria-busy="true" />}>
+                <PostComposer />
+            </Suspense>
         </div>
     );
 }

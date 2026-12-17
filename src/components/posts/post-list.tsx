@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useUserData } from "@/hooks/user.hooks";
 import { useRetryPost } from "@/hooks/posts.hooks";
 import { getErrorMessage } from "@/lib/api-error";
+import { formatScheduled } from "@/lib/schedule";
 import type { Post } from "@/types/posts";
 
 import { POST_TYPE_LABEL, PostStatusBadge } from "./post-status-badge";
@@ -35,7 +36,11 @@ function PostRow({ post, userName }: { post: Post; userName?: string }) {
                 </p>
                 <p className="mt-1.5 text-xs text-muted-foreground">
                     {userName ? `@${userName} · ` : ""}
-                    {format(new Date(when), "MMM d, yyyy, h:mm a")}
+                    {post.status === "SCHEDULED" && post.scheduledFor ? (
+                        <span className="font-semibold text-ink">Publishes {formatScheduled(post.scheduledFor)}</span>
+                    ) : (
+                        format(new Date(when), "MMM d, yyyy, h:mm a")
+                    )}
                 </p>
                 {post.status === "FAILED" && post.error && (
                     <p className="mt-2 text-sm text-danger">{post.error}</p>

@@ -62,8 +62,8 @@ export function HeroSection() {
                     </h1>
 
                     <p className="mt-6 max-w-[58ch] text-lg leading-8 text-rail-text">
-                        ezzzDM automates your Instagram engagement: auto DMs, comment replies
-                        and DM replies, with lead generation and scheduled posting coming soon. Every message goes
+                        ezzzDM automates your Instagram engagement: auto DMs, comment replies,
+                        DM replies and scheduled posting, with lead generation coming soon. Every message goes
                         through a queue that stays inside Meta&apos;s limits, so your account stays safe.
                     </p>
 

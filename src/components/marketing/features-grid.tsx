@@ -25,8 +25,7 @@ const capabilities: { icon: typeof Send; title: string; body: string; soon?: boo
     {
         icon: CalendarClock,
         title: "Scheduled posting",
-        soon: true,
-        body: "Schedule your Instagram posts ahead of time instead of publishing every post by hand.",
+        body: "Publish photos, carousels and reels right away, or plan your week of posts up to 7 days ahead.",
     },
     {
         icon: Plug,

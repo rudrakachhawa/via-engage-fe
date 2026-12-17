@@ -29,6 +29,14 @@ export function PostsMeter({ usage, className }: { usage: Usage; className?: str
                     <div className={cn("h-full rounded-full transition-[width] duration-500", tone)} style={{ width: `${Math.min(ratio * 100, 100)}%` }} />
                 </div>
             )}
+            {usage.scheduled && usage.scheduled.daysAhead > 0 && (
+                <p className="mt-2 text-xs text-muted-foreground">
+                    {usage.scheduled.used.toLocaleString("en-IN")}
+                    {usage.scheduled.limit !== null && ` of ${usage.scheduled.limit}`} scheduled post
+                    {usage.scheduled.used === 1 && usage.scheduled.limit === null ? "" : "s"} waiting. Your plan schedules up to{" "}
+                    {usage.scheduled.daysAhead} days ahead.
+                </p>
+            )}
         </div>
     );
 }

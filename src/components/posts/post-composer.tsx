@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, Clapperboard, GalleryHorizontal, ImageIcon, Loader2, Upload, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarClock, Check, Clapperboard, GalleryHorizontal, ImageIcon, Loader2, Lock, Send, Upload, X } from "lucide-react";
 
 import { InstagramAuthButton } from "@/components/auth/instagram-auth-button";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
+import { useMyBilling } from "@/hooks/billing.hooks";
 import { useCreatePost } from "@/hooks/posts.hooks";
 import { useUserData } from "@/hooks/user.hooks";
 import { getApiError, getErrorMessage } from "@/lib/api-error";
@@ -26,16 +27,29 @@ import {
     releaseItem,
     type PreparedItem,
 } from "@/lib/media-prep";
+import { buildScheduleDate, defaultScheduleDate, formatScheduled, scheduleProblem } from "@/lib/schedule";
 import { cn } from "@/lib/utils";
 import type { PostType } from "@/types/posts";
 
 import { PostPreview } from "./post-preview";
+import { SchedulePicker } from "./schedule-picker";
 
 const TYPES: { type: PostType; label: string; hint: string; icon: typeof ImageIcon }[] = [
     { type: "IMAGE", label: "Image", hint: "One photo", icon: ImageIcon },
     { type: "CAROUSEL", label: "Carousel", hint: "2–10 photos or videos", icon: GalleryHorizontal },
     { type: "REEL", label: "Reel", hint: "One video, up to 100 MB", icon: Clapperboard },
 ];
+
+/** The schedule to start with when opened from the planner with ?date=YYYY-MM-DD. */
+function initialSchedule(dateParam: string | null): Date | null {
+    if (!dateParam || !/^\d{4}-\d{2}-\d{2}$/.test(dateParam)) return null;
+    const [y, m, d] = dateParam.split("-").map(Number);
+    const day = new Date(y, m - 1, d);
+    const offset = Math.round((day.getTime() - new Date(new Date().setHours(0, 0, 0, 0)).getTime()) / 86400000);
+    if (offset < 0) return null;
+    if (offset === 0) return defaultScheduleDate(0);
+    return buildScheduleDate(offset, "10:00");
+}
 
 const maxItems = (type: PostType) => (type === "CAROUSEL" ? MAX_CAROUSEL_ITEMS : 1);
 
@@ -57,7 +71,9 @@ function StepTitle({ n, children }: { n: number; children: React.ReactNode }) {
 
 export function PostComposer() {
     const router = useRouter();
+    const searchParams = useSearchParams();
     const { data: user } = useUserData();
+    const { data: billing } = useMyBilling();
     const accounts = user?.instaAccounts ?? [];
 
     const [igUserId, setIgUserId] = useState<string>();
@@ -69,6 +85,9 @@ export function PostComposer() {
     const [preparing, setPreparing] = useState(false);
     const [dragging, setDragging] = useState(false);
     const [progress, setProgress] = useState(0);
+    const [fromPlanner] = useState(() => initialSchedule(searchParams.get("date")));
+    const [mode, setMode] = useState<"now" | "schedule">(fromPlanner ? "schedule" : "now");
+    const [scheduledFor, setScheduledFor] = useState<Date | null>(fromPlanner);
     const inputRef = useRef<HTMLInputElement>(null);
 
     const createPost = useCreatePost(setProgress);
@@ -142,7 +161,18 @@ export function PostComposer() {
         type === "CAROUSEL"
             ? items.length < 2 ? "Add at least 2 photos or videos." : null
             : items.length < 1 ? `Add a ${type === "REEL" ? "video" : "photo"}.` : null;
-    const canPost = Boolean(selectedId) && !itemsIssue && !captionIssue && !preparing && !createPost.isPending;
+    // Scheduling allowance of the user's plan.
+    const daysAhead = billing?.limits.scheduleDaysAhead ?? 0;
+    const scheduledUsage = billing?.usage.scheduled;
+    const slotsFull =
+        scheduledUsage?.limit != null && scheduledUsage.used >= scheduledUsage.limit;
+    const canSchedule = daysAhead > 0 && !slotsFull;
+    const scheduling = mode === "schedule";
+    const scheduleDate = scheduledFor ?? defaultScheduleDate(daysAhead);
+    const timeIssue = scheduling ? (canSchedule ? scheduleProblem(scheduleDate, daysAhead) : "Scheduling isn't available right now.") : null;
+
+    const canPost =
+        Boolean(selectedId) && !itemsIssue && !captionIssue && !timeIssue && !preparing && !createPost.isPending;
 
     const submit = async () => {
         if (!selectedId || !canPost) return;
@@ -156,6 +186,7 @@ export function PostComposer() {
                 shareToFeed,
                 files: items.map((item) => item.file),
                 thumbnail,
+                scheduledFor: scheduling ? scheduleDate : null,
             },
             { onSuccess: (post) => router.push(`/posts/${post.id}`) }
         );
@@ -398,6 +429,66 @@ export function PostComposer() {
                     </CardContent>
                 </Card>
 
+                <Card>
+                    <CardHeader>
+                        <StepTitle n={4}>When to post</StepTitle>
+                    </CardHeader>
+                    <CardContent className="flex flex-col gap-4">
+                        <div role="radiogroup" aria-label="When to post" className="grid grid-cols-2 gap-2">
+                            {([
+                                { value: "now", label: "Post now", hint: "Publishes right away", icon: Send },
+                                { value: "schedule", label: "Schedule", hint: daysAhead > 0 ? `Up to ${daysAhead} day${daysAhead === 1 ? "" : "s"} ahead` : "On paid plans", icon: CalendarClock },
+                            ] as const).map(({ value, label, hint, icon: Icon }) => (
+                                <button
+                                    key={value}
+                                    type="button"
+                                    role="radio"
+                                    aria-checked={mode === value}
+                                    onClick={() => setMode(value)}
+                                    className={cn(
+                                        "flex flex-col items-start gap-1 rounded-[12px] border p-3 text-left transition-colors",
+                                        mode === value ? "border-ink bg-paper shadow-[0_0_0_3px_var(--amber-soft)]" : "border-border hover:border-border-strong hover:bg-paper"
+                                    )}
+                                >
+                                    <Icon className="h-4 w-4" aria-hidden />
+                                    <span className="text-sm font-semibold">{label}</span>
+                                    <span className="text-xs text-muted-foreground">{hint}</span>
+                                </button>
+                            ))}
+                        </div>
+
+                        {scheduling && !canSchedule && (
+                            <p className="flex items-start gap-2 rounded-[10px] bg-paper-sunken px-3 py-2.5 text-sm">
+                                <Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                                <span>
+                                    {daysAhead <= 0
+                                        ? "Scheduling isn't included in your plan."
+                                        : `You have ${scheduledUsage?.used} scheduled posts waiting, the most your plan allows. One has to publish first.`}{" "}
+                                    <Link href="/billing" className="font-semibold underline underline-offset-2">
+                                        See plans
+                                    </Link>
+                                </span>
+                            </p>
+                        )}
+
+                        {scheduling && canSchedule && (
+                            <>
+                                <SchedulePicker value={scheduleDate} onChange={setScheduledFor} daysAhead={daysAhead} />
+                                {timeIssue ? (
+                                    <p className="text-sm text-danger">{timeIssue}</p>
+                                ) : (
+                                    <p className="text-sm text-muted-foreground">
+                                        Publishes <span className="font-semibold text-ink">{formatScheduled(scheduleDate)}</span>.
+                                        {scheduledUsage && scheduledUsage.limit !== null && (
+                                            <> {scheduledUsage.used} of {scheduledUsage.limit} scheduled slots in use.</>
+                                        )}
+                                    </p>
+                                )}
+                            </>
+                        )}
+                    </CardContent>
+                </Card>
+
                 <div className="flex flex-col gap-3 rounded-[14px] border border-border bg-card p-5 shadow-[var(--shadow-sm)] md:flex-row md:items-center md:justify-between">
                     <div className="min-w-0 text-sm">
                         {createPost.isPending ? (
@@ -423,13 +514,16 @@ export function PostComposer() {
                             </p>
                         ) : (
                             <p className="text-muted-foreground">
-                                {itemsIssue ?? "Posts right away through Instagram's official API. Videos can take a few minutes to process."}
+                                {itemsIssue ??
+                                    (scheduling
+                                        ? "Your media is kept safely on our server until it publishes. You can change the time or caption until then."
+                                        : "Posts right away through Instagram's official API. Videos can take a few minutes to process.")}
                             </p>
                         )}
                     </div>
                     <Button size="lg" onClick={submit} disabled={!canPost} className="shrink-0">
                         {createPost.isPending && <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden />}
-                        Post now
+                        {scheduling ? "Schedule post" : "Post now"}
                     </Button>
                 </div>
             </div>

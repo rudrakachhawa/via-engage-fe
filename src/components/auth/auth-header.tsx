@@ -18,9 +18,9 @@ export function AuthHeader() {
                     Your comments, <span className="owl-mark">watched</span> while you sleep.
                 </p>
                 <p className="mt-5 max-w-[40ch] text-base leading-7 text-rail-text">
-                    Auto DMs, comment replies and DM replies for Instagram, sent safely
-                    through a queue that respects Meta&apos;s limits. Lead generation and
-                    scheduled posting are coming soon.
+                    Auto DMs, comment replies, DM replies and scheduled posting for
+                    Instagram, sent safely through a queue that respects Meta&apos;s limits.
+                    Lead generation is coming soon.
                 </p>
             </div>
 

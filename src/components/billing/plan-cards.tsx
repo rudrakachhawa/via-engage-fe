@@ -27,6 +27,19 @@ function features(limits: PlanLimits): { label: string; included: boolean }[] {
                       included: true,
                   },
               ]),
+        ...(limits.scheduleDaysAhead === undefined
+            ? []
+            : [
+                  {
+                      label:
+                          limits.scheduleDaysAhead > 0
+                              ? `Schedule ${limits.scheduleDaysAhead} days ahead, ${
+                                    limits.scheduledPostsMax == null ? "unlimited" : limits.scheduledPostsMax
+                                } waiting`
+                              : "Scheduled posts",
+                      included: limits.scheduleDaysAhead > 0,
+                  },
+              ]),
         {
             label: `${formatLimit(limits.igAccounts)} Instagram account${limits.igAccounts === 1 ? "" : "s"}`,
             included: true,

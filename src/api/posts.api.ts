@@ -10,6 +10,8 @@ export interface NewPost {
     files: File[];
     /** Small JPEG for the post list. */
     thumbnail?: Blob | null;
+    /** Publish at this time instead of right away. */
+    scheduledFor?: Date | null;
 }
 
 /** Uploads the media and queues the post for publishing. onProgress gets 0–1. */
@@ -23,7 +25,10 @@ export async function createPostApi(post: NewPost, onProgress?: (fraction: numbe
 
     // igUserId in the query string: the server checks the account and quota before the upload.
     const response = await api.post("/posts", form, {
-        params: { igUserId: post.igUserId },
+        params: {
+            igUserId: post.igUserId,
+            ...(post.scheduledFor ? { scheduledFor: post.scheduledFor.toISOString() } : {}),
+        },
         onUploadProgress: (event) => {
             if (onProgress && event.total) onProgress(event.loaded / event.total);
         },
@@ -48,4 +53,22 @@ export async function retryPostApi(id: string): Promise<Post> {
 
 export async function deletePostApi(id: string): Promise<void> {
     await api.delete(`/posts/${id}`);
+}
+
+/** Change a scheduled post's time or caption. */
+export async function updateScheduledPostApi(
+    id: string,
+    changes: { scheduledFor?: Date; caption?: string }
+): Promise<Post> {
+    const response = await api.patch(`/posts/${id}`, {
+        ...(changes.scheduledFor ? { scheduledFor: changes.scheduledFor.toISOString() } : {}),
+        ...(changes.caption !== undefined ? { caption: changes.caption } : {}),
+    });
+    return response.data.post;
+}
+
+/** Publish a scheduled post right away. */
+export async function publishNowApi(id: string): Promise<Post> {
+    const response = await api.post(`/posts/${id}/publish-now`);
+    return response.data.post;
 }

@@ -22,14 +22,14 @@ Safety is a core message: every reply and DM goes through a queue that sends wit
 
 ## Operating Context
 - Sign in with Google (Firebase). Connect one or more Instagram professional accounts through Instagram's OAuth popup.
-- Routes: `/` landing, `/login`, `/privacy-policy`, `/dashboard`, `/automations`, `/automations/[id]` editor, `/posts` (list), `/posts/new` (composer), `/posts/[id]` (publishing status), `/ig-accounts`, `/guides`, `/contact-us`, `/oauth` (popup callback).
+- Routes: `/` landing, `/login`, `/privacy-policy`, `/dashboard`, `/automations`, `/automations/[id]` editor, `/posts` (week planner + list), `/posts/new` (composer), `/posts/[id]` (publishing status), `/ig-accounts`, `/guides`, `/contact-us`, `/oauth` (popup callback).
 - Production: frontend at ezzzdm.org on Cloudflare Workers (OpenNext), API at api.ezzzdm.org.
 
 ## Capabilities and Constraints
 - Triggers: `COMMENT` (on a chosen post/reel, with keywords), `DM` (keywords), `STORY_REPLY`.
 - Responses: rotating public comment replies, a welcome message with one button (comment flow), an optional "follow before continue" gate with Visit Profile / I'm Following buttons, and a response DM of text plus URL buttons. Image messages are shown but disabled.
 - Variables `{first_name}` and `{username}` in reply text.
-- Publishing (built Dec 17 2026): post a single image, a carousel (2–10 photos/videos) or a reel to a connected account right away, through Instagram's Content Publishing API. No scheduling or stories yet. Images are converted to JPEG in the browser; media is stored on the API server only until it is published. Monthly post quota per plan (confirmed by Rudra, Dec 17 2026): Free 15, Pro 150, Growth unlimited. Instagram's own limit is 100 API posts per account per 24 hours.
+- Publishing (built Dec 17 2026): post a single image, a carousel (2–10 photos/videos) or a reel to a connected account right away, through Instagram's Content Publishing API. Scheduling (built Dec 17 2026): plan posts up to 7 days ahead; Free schedules 2 days ahead with 3 posts waiting, Pro 7 days with 30 waiting, Growth 7 days unlimited (confirmed by Rudra). Scheduled posts can be rescheduled, re-captioned, posted now or cancelled until they publish; the Posts page has a next-7-days planner. No stories yet. Images are converted to JPEG in the browser; media is stored on the API server only until it is published. Monthly post quota per plan (confirmed by Rudra, Dec 17 2026): Free 15, Pro 150, Growth unlimited. Instagram's own limit is 100 API posts per account per 24 hours.
 - Automations can be turned on and off, saved, and deleted. Instagram accounts can be removed, which deletes their automations.
 - Not built: analytics (route commented out), settings, pricing, terms page. AI generation is not used anywhere in the backend. Guides were removed from the app navigation on Rudra's request (the /guides route file still exists).
 - An automation cannot go live until its trigger's required fields are filled (src/lib/automation-validation.ts).

@@ -24,7 +24,7 @@ const bricolage = Bricolage_Grotesque({
 export const metadata: Metadata = {
   title: "ezzzDM",
   description:
-    "Instagram engagement automation: auto DMs, comment replies and DM replies, sent safely within Meta's limits. Lead generation, scheduled posting and an MCP connector for AI assistants are coming soon.",
+    "Instagram engagement automation: auto DMs, comment replies, DM replies and scheduled posting, sent safely within Meta's limits. Lead generation and an MCP connector for AI assistants are coming soon.",
   icons: {
     icon: [
       {

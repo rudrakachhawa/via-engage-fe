@@ -3,26 +3,38 @@
 import { format } from "date-fns";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, Check, ExternalLink, Loader2, RotateCcw, Trash2, X } from "lucide-react";
+import { ArrowLeft, CalendarClock, Check, ExternalLink, Loader2, RotateCcw, Trash2, X } from "lucide-react";
 
 import { PageHeader } from "@/components/layout/page-header";
 import { POST_TYPE_LABEL, PostStatusBadge } from "@/components/posts/post-status-badge";
 import { PostThumbnail } from "@/components/posts/post-thumbnail";
+import { ScheduledPostActions } from "@/components/posts/scheduled-post-actions";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useDeletePost, usePost, useRetryPost } from "@/hooks/posts.hooks";
 import { useUserData } from "@/hooks/user.hooks";
 import { getApiError, getErrorMessage } from "@/lib/api-error";
+import { formatScheduled } from "@/lib/schedule";
 import { cn } from "@/lib/utils";
 import type { Post } from "@/types/posts";
 
-type StepState = "done" | "active" | "failed" | "todo";
+type StepState = "done" | "active" | "waiting" | "failed" | "todo";
 
-/** Uploaded → Instagram processing → Published. */
+/** Uploaded → (scheduled) → Instagram processing → Published. */
 function steps(post: Post): { label: string; detail: string; state: StepState }[] {
     const failed = post.status === "FAILED";
     const published = post.status === "PUBLISHED";
+    const waiting = post.status === "SCHEDULED";
     return [
         { label: "Uploaded to ezzzDM", detail: "Your media is on our server.", state: "done" },
+        ...(post.scheduledFor
+            ? [
+                  {
+                      label: waiting ? "Waiting for its time" : "Scheduled time reached",
+                      detail: formatScheduled(post.scheduledFor),
+                      state: (waiting ? "waiting" : "done") as StepState,
+                  },
+              ]
+            : []),
         {
             label: "Instagram is processing",
             detail: post.hasVideo ? "Videos usually take 30 seconds to a few minutes." : "Photos usually take a few seconds.",
@@ -36,6 +48,7 @@ function StepIcon({ state }: { state: StepState }) {
     const base = "flex h-7 w-7 shrink-0 items-center justify-center rounded-full border";
     if (state === "done") return <span className={cn(base, "border-success bg-success text-white")}><Check className="h-4 w-4" strokeWidth={3} /></span>;
     if (state === "failed") return <span className={cn(base, "border-danger bg-danger text-white")}><X className="h-4 w-4" strokeWidth={3} /></span>;
+    if (state === "waiting") return <span className={cn(base, "border-ink bg-paper")}><CalendarClock className="h-4 w-4" /></span>;
     if (state === "active") return <span className={cn(base, "border-ink")}><Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /></span>;
     return <span className={cn(base, "border-border-strong")} />;
 }
@@ -137,6 +150,8 @@ export default function PostPage() {
                                 </div>
                             </div>
                         )}
+
+                        {post.status === "SCHEDULED" && <ScheduledPostActions post={post} />}
 
                         {(post.status === "PENDING" || post.status === "PROCESSING") && (
                             <p className="mt-6 text-sm text-muted-foreground">You can leave this page: publishing carries on without it.</p>

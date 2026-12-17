@@ -7,6 +7,10 @@ export interface PlanLimits {
     activeAutomations: number | null;
     /** Posts published to Instagram from ezzzDM per month; null = unlimited. */
     postsPerMonth: number | null;
+    /** How many days ahead a post can be scheduled; 0 = no scheduling. Missing on an older backend. */
+    scheduleDaysAhead?: number;
+    /** Scheduled posts waiting at the same time; null = unlimited. */
+    scheduledPostsMax?: number | null;
     convertToFollower: boolean;
     branding: boolean;
     priceInr: number;
@@ -23,6 +27,8 @@ export interface Usage {
     periodEnd: string;
     /** Posts this month (failed ones don't count) and the plan's limit; null = unlimited. */
     posts: { used: number; limit: number | null };
+    /** Scheduled posts waiting now. Missing on an older backend. */
+    scheduled?: { used: number; limit: number | null; daysAhead: number };
 }
 
 export interface MyBilling {

@@ -1,18 +1,34 @@
 "use client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createPostApi, deletePostApi, getPostApi, getPostsApi, retryPostApi, type NewPost } from "@/api/posts.api";
+import {
+    createPostApi,
+    deletePostApi,
+    getPostApi,
+    getPostsApi,
+    publishNowApi,
+    retryPostApi,
+    updateScheduledPostApi,
+    type NewPost,
+} from "@/api/posts.api";
 import { isPostInProgress, type Post } from "@/types/posts";
 
 // While a post is being published its status is checked this often.
 const IN_PROGRESS_POLL_MS = 4000;
+// Scheduled posts are checked this often, so the page shows when one starts.
+const SCHEDULED_POLL_MS = 30 * 1000;
+
+function pollInterval(posts: Post[] | undefined) {
+    if (posts?.some(isPostInProgress)) return IN_PROGRESS_POLL_MS;
+    if (posts?.some((post) => post.status === "SCHEDULED")) return SCHEDULED_POLL_MS;
+    return false;
+}
 
 export function usePosts() {
     return useQuery({
         queryKey: ["posts"],
         queryFn: () => getPostsApi(),
         staleTime: 30 * 1000,
-        refetchInterval: (query) =>
-            query.state.data?.some(isPostInProgress) ? IN_PROGRESS_POLL_MS : false,
+        refetchInterval: (query) => pollInterval(query.state.data),
     });
 }
 
@@ -21,8 +37,7 @@ export function usePost(id: string | undefined) {
         queryKey: ["posts", id],
         queryFn: () => getPostApi(id!),
         enabled: Boolean(id),
-        refetchInterval: (query) =>
-            query.state.data && isPostInProgress(query.state.data) ? IN_PROGRESS_POLL_MS : false,
+        refetchInterval: (query) => pollInterval(query.state.data ? [query.state.data] : undefined),
     });
 }
 
@@ -57,5 +72,22 @@ export function useDeletePost() {
     return useMutation({
         mutationFn: (id: string) => deletePostApi(id),
         onSuccess: () => refresh(),
+    });
+}
+
+export function useUpdateScheduledPost() {
+    const refresh = useRefreshPosts();
+    return useMutation({
+        mutationFn: ({ id, ...changes }: { id: string; scheduledFor?: Date; caption?: string }) =>
+            updateScheduledPostApi(id, changes),
+        onSuccess: (post) => refresh(post),
+    });
+}
+
+export function usePublishNow() {
+    const refresh = useRefreshPosts();
+    return useMutation({
+        mutationFn: (id: string) => publishNowApi(id),
+        onSuccess: (post) => refresh(post),
     });
 }

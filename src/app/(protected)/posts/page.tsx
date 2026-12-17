@@ -5,17 +5,20 @@ import { ImagePlus, Plus } from "lucide-react";
 
 import { PageHeader } from "@/components/layout/page-header";
 import { PostList } from "@/components/posts/post-list";
+import { WeekPlanner } from "@/components/posts/week-planner";
 import { buttonVariants } from "@/components/ui/button";
+import { useMyBilling } from "@/hooks/billing.hooks";
 import { usePosts } from "@/hooks/posts.hooks";
 
 export default function PostsPage() {
     const { data: posts = [], status } = usePosts();
+    const { data: billing } = useMyBilling();
 
     return (
         <div className="flex flex-col gap-8">
             <PageHeader
                 title="Posts"
-                description="Publish photos, carousels and reels to Instagram from ezzzDM."
+                description="Publish photos, carousels and reels to Instagram now, or plan the week ahead."
                 actions={
                     <Link href="/posts/new" className={buttonVariants({ variant: "primary" })}>
                         <Plus className="h-4 w-4" aria-hidden />
@@ -46,7 +49,17 @@ export default function PostsPage() {
                     </Link>
                 </div>
             )}
-            {posts.length > 0 && <PostList posts={posts} />}
+            {status === "success" && (
+                <WeekPlanner posts={posts} daysAhead={billing?.limits.scheduleDaysAhead ?? 0} />
+            )}
+            {posts.length > 0 && (
+                <section aria-labelledby="all-posts-title" className="flex flex-col gap-3">
+                    <h2 id="all-posts-title" className="text-lg font-semibold">
+                        All posts
+                    </h2>
+                    <PostList posts={posts} />
+                </section>
+            )}
         </div>
     );
 }

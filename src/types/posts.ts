@@ -1,5 +1,5 @@
 export type PostType = "IMAGE" | "CAROUSEL" | "REEL";
-export type PostStatus = "PENDING" | "PROCESSING" | "PUBLISHED" | "FAILED";
+export type PostStatus = "SCHEDULED" | "PENDING" | "PROCESSING" | "PUBLISHED" | "FAILED";
 
 /** A post published to Instagram from ezzzDM, as the /posts API returns it. */
 export interface Post {
@@ -16,6 +16,8 @@ export interface Post {
     /** Why publishing failed, written for the user. */
     error: string | null;
     thumbnailUrl: string | null;
+    /** When a scheduled post publishes (also set on scheduled posts that already did). */
+    scheduledFor: string | null;
     createdAt: string;
     publishedAt: string | null;
 }
