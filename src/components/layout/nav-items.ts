@@ -6,6 +6,7 @@ import {
     LifeBuoy,
     Workflow,
     AtSign,
+    ImagePlus,
 } from "lucide-react";
 
 export const navItems: {
@@ -27,6 +28,12 @@ export const navItems: {
         href: "/automations",
         icon: Workflow,
         key: "automations",
+    },
+    {
+        label: "Posts",
+        href: "/posts",
+        icon: ImagePlus,
+        key: "posts",
     },
     {
         label: "Metrics",

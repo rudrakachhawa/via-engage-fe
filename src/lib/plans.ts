@@ -29,6 +29,7 @@ export const PUBLIC_PLANS: {
         features: [
             { label: "1,000 automation runs a month", included: true },
             { label: "Comment, DM and story reply triggers", included: true },
+            { label: "15 Instagram posts a month", included: true },
             { label: "1 Instagram account", included: true },
             { label: "3 live automations", included: true },
             { label: "Ask them to follow first", included: false },
@@ -42,6 +43,7 @@ export const PUBLIC_PLANS: {
         features: [
             { label: "25,000 automation runs a month", included: true },
             { label: "Comment, DM and story reply triggers", included: true },
+            { label: "150 Instagram posts a month", included: true },
             { label: "1 Instagram account", included: true },
             { label: "Unlimited live automations", included: true },
             { label: "Ask them to follow first", included: true },
@@ -55,6 +57,7 @@ export const PUBLIC_PLANS: {
         features: [
             { label: "Unlimited automation runs", included: true },
             { label: "Comment, DM and story reply triggers", included: true },
+            { label: "Unlimited Instagram posts", included: true },
             { label: "3 Instagram accounts", included: true },
             { label: "Unlimited live automations", included: true },
             { label: "Ask them to follow first", included: true },

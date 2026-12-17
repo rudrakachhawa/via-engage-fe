@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { PlanCards } from "@/components/billing/plan-cards";
 import { RedeemCouponForm } from "@/components/billing/redeem-coupon-form";
 import { UsageMeter } from "@/components/billing/usage-meter";
+import { PostsMeter } from "@/components/billing/posts-meter";
 import { useMyBilling } from "@/hooks/billing.hooks";
 import { PLAN_LABEL, formatDate } from "@/lib/plans";
 
@@ -14,7 +15,7 @@ export default function BillingPage() {
 
     return (
         <div className="flex flex-col gap-8">
-            <PageHeader title="Plan & billing" description="Your plan, this month's automation runs, and coupon codes." />
+            <PageHeader title="Plan & billing" description="Your plan, this month's automation runs and posts, and coupon codes." />
 
             {status === "pending" && (
                 <div className="h-40 animate-pulse rounded-[16px] bg-paper-sunken" aria-busy="true" aria-label="Loading plan" />
@@ -38,6 +39,7 @@ export default function BillingPage() {
                                   }`}
                         </p>
                         <UsageMeter usage={data.usage} className="mt-6" />
+                        {data.usage.posts && <PostsMeter usage={data.usage} className="mt-5" />}
                         {data.usage.blockedRuns > 0 && (
                             <p className="mt-3 rounded-[10px] bg-danger-soft px-3 py-2 text-sm text-danger">
                                 {data.usage.blockedRuns.toLocaleString("en-IN")} replies weren&apos;t sent this month because the limit was reached.

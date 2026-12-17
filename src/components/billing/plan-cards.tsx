@@ -15,6 +15,18 @@ function features(limits: PlanLimits): { label: string; included: boolean }[] {
     return [
         { label: `${formatLimit(limits.runsPerMonth)} automation runs a month`, included: true },
         { label: "Comment, DM and story reply triggers", included: true },
+        // Missing while the backend is older than this frontend.
+        ...(limits.postsPerMonth === undefined
+            ? []
+            : [
+                  {
+                      label:
+                          limits.postsPerMonth === null
+                              ? "Unlimited Instagram posts"
+                              : `${formatLimit(limits.postsPerMonth)} Instagram posts a month`,
+                      included: true,
+                  },
+              ]),
         {
             label: `${formatLimit(limits.igAccounts)} Instagram account${limits.igAccounts === 1 ? "" : "s"}`,
             included: true,

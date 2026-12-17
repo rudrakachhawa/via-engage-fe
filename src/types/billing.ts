@@ -5,6 +5,8 @@ export interface PlanLimits {
     runsPerMonth: number | null;
     igAccounts: number | null;
     activeAutomations: number | null;
+    /** Posts published to Instagram from ezzzDM per month; null = unlimited. */
+    postsPerMonth: number | null;
     convertToFollower: boolean;
     branding: boolean;
     priceInr: number;
@@ -19,6 +21,8 @@ export interface Usage {
     hardCap: number | null;
     periodStart: string;
     periodEnd: string;
+    /** Posts this month (failed ones don't count) and the plan's limit; null = unlimited. */
+    posts: { used: number; limit: number | null };
 }
 
 export interface MyBilling {
