@@ -15,6 +15,7 @@ import { setUser } from "@/store/slices/userSlice";
 
 import { signInWithPopup } from "firebase/auth";
 import { setItemInStorage } from "@/utils/localStorageUtility";
+import { nextPathAfterLogin } from "@/lib/next-path";
 
 interface GoogleAuthButtonProps {
     className?: string;
@@ -52,9 +53,9 @@ export function GoogleAuthButton({
                 await userLoginApi({ refreshInstagram: true });
 
             dispatch(setUser(response));
-            // Navigate to the dashboard after successful login
+            // Back to the page that sent the user here (?next=), or the dashboard.
             if (typeof window !== "undefined") {
-                window.location.replace("/dashboard");
+                window.location.replace(nextPathAfterLogin());
             }
 
         } catch (err) {

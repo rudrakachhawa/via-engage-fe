@@ -11,6 +11,7 @@ import { removeIgAccountApi } from "@/api/user";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { InstaAccount } from "@/types/api";
 import { fallbackImage } from "@/lib/image-fallback";
+import { ConnectedAppsSection } from "@/components/connected-apps/connected-apps-section";
 
 export default function IgAccountsPage() {
     const { data: user, refetch: refetchUserData } = useUserData();
@@ -103,6 +104,8 @@ export default function IgAccountsPage() {
                     ))}
                 </ul>
             )}
+
+            <ConnectedAppsSection />
 
             <AlertModal
                 open={!!selectedAccount}
